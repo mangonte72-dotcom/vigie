@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1A4FE0">
-<meta name="description" content="TamisVigie : prévention des accidents sur site pétrochimique">
+<meta name="description" content="TamisVigie : prévention des accidents pour toutes les entreprises (industrie, BTP, logistique, pétrochimie, services)">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -214,7 +214,7 @@ body>*:not(#printSheet){display:none!important}
 (() => {
 "use strict";
 /* ---------- Données métier ---------- */
-const D = [
+const HAZ = [
  {id:'atex',label:'Incendie / ATEX',ex:'Travaux par point chaud, fuites d’hydrocarbures, électricité statique',permis:'Permis de feu + permis de travail, explosimétrie',ref:'Zonage ATEX, DRPCE, étude de dangers',
   e:['Éviter les travaux par point chaud en zone ATEX : réparer en atelier','Programme d’inspection des brides, joints et garnitures'],c:['Détection gaz et flamme reliée à la salle de contrôle','Matériels certifiés ATEX dans les zones classées','Mise à la terre et liaisons équipotentielles','Déluges et réseau incendie testés'],o:['Permis de feu signé par l’exploitant et l’intervenant','Surveillance pendant et après les travaux','Exercices POI réguliers'],p:['Vêtements antistatiques et ignifugés','Explosimètre portatif'],
   u:['Alerter le poste de garde ou la salle de contrôle','Déclencher le POI si nécessaire et évacuer','Ne pas attaquer un feu d’hydrocarbures sans formation']},
@@ -224,47 +224,167 @@ const D = [
  {id:'cmr',label:'Produit CMR (benzène)',ex:'Prélèvements, nettoyage de bacs, ouverture de capacités',permis:'Autorisation d’intervention + consignes CMR',ref:'Règles CMR : substitution en priorité, traçabilité des expositions',
   e:['Substituer quand c’est techniquement possible','Travailler en système clos'],c:['Captage à la source et ventilation','Zones CMR délimitées et signalées','Mesures d’exposition régulières'],o:['Liste des exposés et suivi médical renforcé','Limiter le nombre de personnes exposées','Habilitation chimique'],p:['Protection respiratoire adaptée','Gants et combinaison étanches','Lunettes étanches'],
   u:['Retirer les vêtements contaminés, rincer 15 minutes','Consulter la fiche de données de sécurité','Centre antipoison de Marseille : 04 91 75 25 25']},
- {id:'confine',label:'Espace confiné',ex:'Bacs, colonnes, ballons, fosses, regards',permis:'Permis de pénétrer + bon de consignation',ref:'Plan de prévention si entreprise extérieure',
-  e:['Nettoyer depuis l’extérieur (robots, lances, caméras)','Limiter les entrées au strict nécessaire'],c:['Ventilation forcée pendant toute l’intervention','Mesure d’atmosphère en continu (O₂, explosivité, toxiques)','Trépied et treuil de sauvetage prêts'],o:['Isolement des lignes par joints pleins','Surveillant extérieur permanent','Plan de sauvetage écrit et répété'],p:['Harnais relié au moyen d’extraction','Détecteur 4 gaz','ARI selon l’atmosphère'],
-  u:['Ne pas entrer porter secours sans ARI ni équipier','Déclencher le plan de sauvetage','Extraire la victime au treuil, appeler le 15']},
- {id:'pression',label:'Pression / vapeur',ex:'Ouverture de brides, purges, vannes, flexibles',permis:'Bon de consignation + permis de travail',ref:'Suivi des équipements sous pression',
-  e:['Décompresser, vidanger et purger avant toute ouverture','Tuyauterie fixe plutôt que flexibles'],c:['Soupapes et sécurités vérifiées','Calorifugeage des lignes chaudes','Écrans aux points de purge'],o:['Consignation avec cadenas personnel','Vérifier l’absence de pression avant ouverture','Plan d’inspection des équipements'],p:['Écran facial et gants anti-chaleur','Vêtements couvrants'],
-  u:['Isoler la fuite à distance si possible','Brûlure : refroidir à l’eau tempérée 15 minutes','Appeler le 15 si la brûlure est étendue']},
- {id:'elec',label:'Électrique',ex:'Sous-stations, armoires, moteurs, éclairage en zone ATEX',permis:'Habilitation NF C 18-510 + bon de consignation',ref:'Vérifications périodiques des installations',
-  e:['Travailler hors tension','Très basse tension pour l’outillage portatif'],c:['Différentiels 30 mA','Locaux électriques fermés à clé','Matériel adapté aux zones ATEX'],o:['Habilitation électrique à jour','Vérification d’absence de tension'],p:['Gants isolants','Écran facial anti-arc','Outils isolés'],
-  u:['Couper le courant avant de toucher la victime','Appeler le 15 ou le 112','Arrêt cardiaque : massage et défibrillateur']},
- {id:'hauteur',label:'Travaux en hauteur',ex:'Racks de tuyauteries, colonnes, toits de bacs, échafaudages',permis:'Permis de travail + échafaudage réceptionné',ref:'Protections collectives prioritaires sur les EPI',
-  e:['Travailler depuis le sol quand c’est possible','Plateformes ou nacelles plutôt qu’échelles'],c:['Garde-corps sur passerelles et toits de bacs','Échafaudages réceptionnés et étiquetés','Filets de sécurité'],o:['Formation au montage des échafaudages','Pas de travail isolé en hauteur'],p:['Harnais antichute sur point d’ancrage','Casque avec jugulaire'],
-  u:['Ne pas déplacer la victime','Appeler le poste de garde et le 15','Personne suspendue au harnais : la décrocher au plus vite']},
- {id:'coact',label:'Coactivité',ex:'Grands arrêts, maintenance, entreprises extérieures',permis:'Plan de prévention écrit après inspection commune',ref:'Code du travail, art. R4512-6 et suivants',
-  e:['Planifier pour éviter les interventions superposées'],c:['Balisage des zones de travail','Points de rassemblement connus de tous'],o:['Accueil sécurité pour chaque intervenant','Habilitations exigées des entreprises extérieures','Coordination quotidienne pendant les arrêts'],p:['EPI du site imposés à tous'],
-  u:['Alerter le poste de garde','Prévenir l’employeur de la victime','Recenser les présents au point de rassemblement']},
  {id:'citerne',label:'Citernes / engins',ex:'Postes de chargement, camions-citernes, chariots',permis:'Protocole de sécurité chargement / déchargement',ref:'Code du travail, art. R4515-4 et suivants',
   e:['Séparer les flux piétons et véhicules','Bras de chargement automatiques'],c:['Mise à la terre des citernes avant chargement','Détection de débordement et arrêts d’urgence','Allées piétonnes protégées'],o:['Accueil des chauffeurs et consignes traduites','Plan de circulation affiché','Contrôle du véhicule avant chargement'],p:['Gilet haute visibilité','Vêtements antistatiques'],
   u:['Actionner l’arrêt d’urgence du poste','Couper les moteurs, sécuriser la zone','Alerter le poste de garde, puis le 15 ou le 18']},
- {id:'chaleur',label:'Chaleur',ex:'Travaux extérieurs l’été, fours, lignes chaudes',permis:'Consignes de travail par forte chaleur',ref:'Vigilances canicule de Météo-France',
-  e:['Décaler les travaux physiques aux heures fraîches'],c:['Zones d’ombre et locaux de repos rafraîchis','Eau fraîche à proximité des postes'],o:['Pauses renforcées et rotation','Surveillance mutuelle des signes de coup de chaleur','Planning adapté en vigilance orange ou rouge'],p:['Vêtements respirants compatibles ignifugés','Couvre-nuque sous le casque'],
+ {id:'confine',label:'Espace confiné',ex:'Cuves, fosses, regards, silos, réservoirs, bacs',permis:'Permis de pénétrer + bon de consignation',ref:'Plan de prévention si entreprise extérieure',
+  e:['Intervenir depuis l’extérieur (lances, caméras, robots)','Limiter les entrées au strict nécessaire'],c:['Ventilation forcée pendant toute l’intervention','Mesure d’atmosphère en continu (O₂, explosivité, toxiques)','Trépied et treuil de sauvetage prêts'],o:['Isolement et consignation de toutes les arrivées (fluides, énergies)','Surveillant extérieur permanent','Plan de sauvetage écrit et répété'],p:['Harnais relié au moyen d’extraction','Détecteur 4 gaz','ARI selon l’atmosphère'],
+  u:['Ne pas entrer porter secours sans ARI ni équipier','Déclencher le plan de sauvetage','Extraire la victime au treuil, appeler le 15']},
+ {id:'pression',label:'Pression / vapeur',ex:'Ouverture de brides, purges, vannes, flexibles, compresseurs',permis:'Bon de consignation + permis de travail',ref:'Suivi des équipements sous pression',
+  e:['Décompresser, vidanger et purger avant toute ouverture','Tuyauterie fixe plutôt que flexibles'],c:['Soupapes et sécurités vérifiées','Calorifugeage des lignes chaudes','Écrans aux points de purge'],o:['Consignation avec cadenas personnel','Vérifier l’absence de pression avant ouverture','Plan d’inspection des équipements'],p:['Écran facial et gants anti-chaleur','Vêtements couvrants'],
+  u:['Isoler la fuite à distance si possible','Brûlure : refroidir à l’eau tempérée 15 minutes','Appeler le 15 si la brûlure est étendue']},
+ {id:'elec',label:'Électrique',ex:'Armoires, tableaux, machines, installations de chantier',permis:'Habilitation NF C 18-510 + bon de consignation',ref:'Vérifications périodiques des installations',
+  e:['Travailler hors tension','Très basse tension pour l’outillage portatif'],c:['Différentiels 30 mA','Locaux électriques fermés à clé','Matériel adapté à l’environnement (humidité, poussières, ATEX)'],o:['Habilitation électrique à jour','Vérification d’absence de tension'],p:['Gants isolants','Écran facial anti-arc','Outils isolés'],
+  u:['Couper le courant avant de toucher la victime','Appeler le 15 ou le 112','Arrêt cardiaque : massage et défibrillateur']},
+ {id:'hauteur',label:'Travaux en hauteur',ex:'Toitures, échafaudages, nacelles, racks, échelles, trémies',permis:'Autorisation de travail en hauteur',ref:'Protections collectives prioritaires sur les EPI',
+  e:['Travailler depuis le sol quand c’est possible','Plateformes ou nacelles plutôt qu’échelles'],c:['Garde-corps, filets et protection des trémies','Échafaudages réceptionnés et étiquetés','Nacelles vérifiées, conducteurs autorisés'],o:['Formation au montage des échafaudages','Pas de travail isolé en hauteur'],p:['Harnais antichute sur point d’ancrage','Casque avec jugulaire'],
+  u:['Ne pas déplacer la victime','Alerter {poste} et appeler le 15','Personne suspendue au harnais : la décrocher au plus vite']},
+ {id:'coact',label:'Coactivité',ex:'Maintenance, chantiers, entreprises extérieures, livraisons',permis:'Plan de prévention écrit après inspection commune',ref:'Code du travail, art. R4512-6 et suivants',
+  e:['Planifier pour éviter les interventions superposées'],c:['Balisage des zones de travail','Points de rassemblement connus de tous'],o:['Accueil sécurité pour chaque intervenant','Habilitations exigées des entreprises extérieures','Coordination quotidienne des intervenants'],p:['EPI du site imposés à tous'],
+  u:['Alerter {poste}','Prévenir l’employeur de la victime','Recenser les présents au point de rassemblement']},
+ {id:'chaleur',label:'Chaleur',ex:'Travaux extérieurs l’été, fours, ateliers chauds',permis:'Consignes de travail par forte chaleur',ref:'Vigilances canicule de Météo-France',
+  e:['Décaler les travaux physiques aux heures fraîches'],c:['Zones d’ombre et locaux de repos rafraîchis','Eau fraîche à proximité des postes'],o:['Pauses renforcées et rotation','Surveillance mutuelle des signes de coup de chaleur','Planning adapté en vigilance orange ou rouge'],p:['Vêtements légers et respirants (ignifugés si exigés)','Couvre-nuque sous le casque'],
   u:['Mettre la victime à l’ombre et la refroidir','La faire boire si elle est consciente','Appeler le 15 en cas de confusion ou malaise']},
- {id:'chute',label:'Chute / manutention',ex:'Passerelles, escaliers, sols gras, port de charges',permis:'Aucun permis spécifique',ref:'Évaluation dans le DUERP',
-  e:['Supprimer les obstacles et égouttures d’huile','Mécaniser les manutentions lourdes'],c:['Caillebotis antidérapants','Éclairage des cheminements de nuit','Aides à la manutention'],o:['Nettoyage rapide des égouttures','Rangement des chantiers en fin de poste'],p:['Chaussures antidérapantes','Gants de manutention'],
-  u:['Ne pas relever une victime qui a mal au dos ou à la nuque','Prévenir le secouriste du site','Baliser la zone']}
+ {id:'chute',label:'Chute / manutention',ex:'Escaliers, sols glissants, encombrement, port de charges',permis:'Aucun permis spécifique',ref:'Évaluation dans le DUERP',
+  e:['Supprimer les obstacles et les sols glissants','Mécaniser les manutentions lourdes'],c:['Revêtements antidérapants','Éclairage des circulations','Aides à la manutention'],o:['Nettoyage rapide des sols et rangement','Rangement des postes en fin de journée'],p:['Chaussures antidérapantes','Gants de manutention'],
+  u:['Ne pas relever une victime qui a mal au dos ou à la nuque','Prévenir le secouriste (SST)','Baliser la zone']},
+ {id:'engins',label:'Engins et circulation',ex:'Chariots, engins de chantier, camions, marches arrière',permis:'Autorisation de conduite + CACES',ref:'Code du travail, art. R4323-55 et suivants',
+  e:['Séparer physiquement les flux piétons et engins','Limiter les marches arrière par le plan de circulation'],c:['Allées piétonnes protégées et marquées','Avertisseurs sonores et lumineux de recul','Miroirs ou caméras aux angles morts'],o:['Plan de circulation affiché et expliqué à l’accueil','Conducteurs formés et autorisés','Vérification des engins avant utilisation'],p:['Gilet haute visibilité','Chaussures de sécurité'],
+  u:['Arrêter l’engin et couper le moteur','Ne pas déplacer la victime, sécuriser la zone','Alerter {poste} et appeler le 15']},
+ {id:'levage',label:'Levage / charges suspendues',ex:'Grues, ponts roulants, palans, manutention au chariot',permis:'Plan de levage + élingueur formé',ref:'Vérifications générales périodiques des appareils de levage',
+  e:['Préfabriquer au sol pour réduire les levages'],c:['Zone de levage balisée, interdite sous la charge','Accessoires de levage vérifiés et étiquetés','Limiteurs de charge et anémomètre'],o:['Plan de levage pour les levages complexes','Chef de manœuvre et communication radio','Grutiers et caristes formés (CACES)'],p:['Casque avec jugulaire','Gants de manutention'],
+  u:['Arrêter la manœuvre, sécuriser la charge','Faire évacuer la zone sous la charge','Alerter {poste} et appeler le 15']},
+ {id:'fouille',label:'Fouilles / ensevelissement',ex:'Tranchées, terrassements, réseaux enterrés',permis:'DT-DICT + autorisation de fouille, blindage au-delà de 1,30 m',ref:'Code du travail, art. R4534-22 et suivants ; guide DT-DICT',
+  e:['Repérer les réseaux avant de creuser (DT-DICT)','Talutage plutôt que paroi verticale'],c:['Blindage des tranchées','Garde-corps en bordure de fouille','Déblais stockés à distance du bord'],o:['Ne jamais travailler seul en fouille','Contrôle des parois après pluie ou gel'],p:['Casque','Gilet haute visibilité'],
+  u:['Ne pas descendre sans sécuriser les parois','Dégager en priorité la tête et le thorax de la victime','Appeler le 18 et le 15']},
+ {id:'machines',label:'Machines / pièces en mouvement',ex:'Presses, convoyeurs, scies, centres d’usinage, robots',permis:'Consignation des énergies avant intervention',ref:'Code du travail, art. R4324-1 et suivants (équipements de travail)',
+  e:['Supprimer l’accès aux zones dangereuses dès la conception'],c:['Protecteurs fixes et carters','Barrières immatérielles et arrêts d’urgence accessibles','Commandes bimanuelles sur les presses'],o:['Consignation des énergies avant intervention','Interdiction de neutraliser une sécurité','Formation au poste'],p:['Vêtements ajustés, cheveux attachés','Gants adaptés hors zones de happement'],
+  u:['Actionner l’arrêt d’urgence','Ne pas dégager seul une personne happée : attendre les secours','Alerter {poste} et appeler le 15']},
+ {id:'chimique',label:'Produits chimiques',ex:'Nettoyage, dégraissage, peintures, colles, stockage de produits',permis:'Consignes de la fiche de données de sécurité',ref:'Évaluation du risque chimique, fiches de données de sécurité',
+  e:['Substituer par un produit moins dangereux'],c:['Ventilation et captage à la source','Stockage séparé des produits incompatibles','Bacs de rétention'],o:['Étiquetage de tous les contenants','FDS disponibles au poste','Formation au risque chimique'],p:['Gants et lunettes adaptés','Protection respiratoire si nécessaire'],
+  u:['Rincer à l’eau 15 minutes (peau ou yeux)','Consulter la fiche de données de sécurité','Appeler le centre antipoison ou le 15']},
+ {id:'bruit',label:'Bruit / vibrations',ex:'Machines, outils portatifs, compresseurs, engins',permis:'Aucun permis spécifique',ref:'Seuils d’exposition au bruit : 80, 85 et 87 dB(A)',
+  e:['Choisir des équipements moins bruyants'],c:['Capotage et encoffrement des machines','Traitement acoustique des locaux','Outils anti-vibratiles'],o:['Signalisation des zones bruyantes','Limiter la durée d’exposition','Suivi par le médecin du travail'],p:['Protections auditives adaptées','Gants anti-vibrations'],
+  u:['Éloigner la personne de la source de bruit','Consulter le médecin du travail en cas de trouble auditif']},
+ {id:'incendie',label:'Incendie / évacuation',ex:'Stockages, cuisines, locaux techniques, charge de batteries',permis:'Permis de feu pour tout travail par point chaud',ref:'Code du travail, art. R4227-28 et suivants',
+  e:['Réduire les stocks de matières combustibles'],c:['Détection et alarme incendie','Extincteurs adaptés et vérifiés','Issues et dégagements libres en permanence'],o:['Exercices d’évacuation réguliers','Guides et serre-files désignés','Consignes affichées à chaque niveau'],p:['Pas d’EPI particulier : évacuer'],
+  u:['Déclencher l’alarme et faire évacuer','Fermer les portes, ne pas prendre l’ascenseur','Appeler le 18 et rejoindre le point de rassemblement']},
+ {id:'stockage',label:'Stockage / racks',ex:'Rayonnages, palettiers, stockage en hauteur, mezzanines',permis:'Aucun permis spécifique',ref:'Norme NF EN 15635 (inspection des rayonnages)',
+  e:['Stocker les charges lourdes en bas'],c:['Protections des pieds de racks','Charges maximales affichées','Filets ou grillages anti-chute de colis'],o:['Inspection annuelle des rayonnages par une personne compétente','Signaler et décharger tout rack endommagé'],p:['Casque dans les allées de stockage','Chaussures de sécurité'],
+  u:['Évacuer l’allée en cas d’effondrement','Ne pas tenter de redresser un rack','Alerter {poste}']},
+ {id:'tms',label:'Postures / écran (TMS)',ex:'Travail sur écran, gestes répétitifs, port de charges',permis:'Aucun permis spécifique',ref:'Évaluation dans le DUERP',
+  e:['Aménager le poste pour supprimer les postures pénibles'],c:['Sièges et écrans réglables','Aides à la manutention','Postes assis-debout'],o:['Pauses et alternance des tâches','Formation gestes et postures','Visite chez le médecin du travail'],p:['Repose-poignets si besoin'],
+  u:['Arrêter l’activité douloureuse','Signaler la douleur à son responsable','Consulter le médecin du travail']},
+ {id:'routier',label:'Déplacements routiers',ex:'Trajets professionnels, livraisons, visites clients',permis:'Permis de conduire valide',ref:'Première cause d’accidents mortels du travail en France',
+  e:['Réduire les déplacements (visioconférence)'],c:['Véhicules entretenus et équipés'],o:['Pas de téléphone au volant','Temps de trajet réalistes dans les plannings','Formation à la conduite préventive'],p:['Gilet haute visibilité dans le véhicule'],
+  u:['Se mettre en sécurité derrière la glissière','Baliser l’accident','Appeler le 112']}
 ];
-const DM = Object.fromEntries(D.map(d => [d.id, d]));
-const NIV = {1:'Presque-accident',2:'Sans arrêt',3:'Avec arrêt',4:'Grave',5:'Mortel'};
-const VIC = {aucune:'Aucune victime',sal:'Salarié',int:'Intérimaire',ee:'Entreprise ext.'};
-const PL = ['Rare','Possible','Probable','Fréquente'], GL = ['Mineure','Notable','Grave','Très grave'];
-const SOS_T = [
+let D = HAZ, DM = Object.fromEntries(HAZ.map(d => [d.id, d]));
+/* ---------- Secteurs d’activité : dangers, permis, exemples et vocabulaire adaptés ---------- */
+const SECTORS = {
+ petro:{label:'Pétrochimie / chimie',suffix:' · Seveso seuil haut',poste:'le poste de garde',auPoste:'au poste de garde',posteCap:'Poste de garde du site',mode:'poi',icpe:'petro',
+  ai:'un site pétrochimique classé Seveso',haz:['atex','h2s','cmr','confine','pression','elec','hauteur','coact','citerne','chaleur','chute'],permits:['feu','confine','consig'],sos:['blesse','feu','gaz','malaise','autre'],
+  ind:['Fuite, feu ou rejet','Ajoute la déclaration à la DREAL et l’alerte POI'],scanSub:'Bacs, vannes, pompes, postes de chargement',
+  ph:{lieu:'Ex. : Parc de stockage, bac B12',zone:'Ex. : Pompe P-204, changement de garniture',code:'B12',site:'Ex. : Raffinerie de [VILLE]',ras:'Ex. : Parking nord, point R2',eqNom:'Bac B12',eqZone:'Parc de stockage',eqProd:'Brut léger',eqTags:'Zone ATEX 1, H₂S possible, Espace confiné',eqPerm:'Permis de pénétrer + bon de consignation',stopLieu:'Ex. : Rack 3, unité de distillation',stopDesc:'Ex. : soudure prévue à 2 m d’un égout non obturé'}},
+ btp:{label:'BTP / chantiers',suffix:'',poste:'le chef de chantier',auPoste:'au chef de chantier',posteCap:'Chef de chantier / responsable sécurité',mode:'evac',icpe:'',
+  ai:'un chantier du BTP',haz:['hauteur','fouille','engins','levage','elec','chute','bruit','chaleur','coact','chimique'],permits:['hauteur','fouille','levage','feu','consig'],sos:['blesse','feu','gaz','malaise','autre'],
+  ind:['Incendie, fuite ou pollution','Ajoute l’alerte des secours et le signalement aux autorités'],scanSub:'Échafaudages, grues, engins, tableaux de chantier',
+  ph:{lieu:'Ex. : Bâtiment B, niveau R+2',zone:'Ex. : Échafaudage façade nord, pose de bardage',code:'ECH1',site:'Ex. : Chantier Résidence Les Tilleuls',ras:'Ex. : Entrée du chantier, base vie',eqNom:'Échafaudage façade nord',eqZone:'Bâtiment B',eqProd:'Échafaudage de pied',eqTags:'Travail en hauteur, Coactivité',eqPerm:'Autorisation de travail en hauteur',stopLieu:'Ex. : Bâtiment B, niveau R+2',stopDesc:'Ex. : trémie non protégée au 2e étage'}},
+ logistique:{label:'Logistique / entrepôt',suffix:'',poste:'le poste de garde',auPoste:'au poste de garde',posteCap:'Poste de garde / chef d’équipe',mode:'evac',icpe:'',
+  ai:'un entrepôt logistique',haz:['engins','stockage','chute','levage','hauteur','routier','incendie','coact','elec','chaleur'],permits:['quai','hauteur','levage','consig'],sos:['blesse','feu','malaise','autre'],
+  ind:['Incendie, fuite ou pollution','Ajoute l’alerte des secours et le signalement aux autorités'],scanSub:'Quais, chariots, racks, portes sectionnelles',
+  ph:{lieu:'Ex. : Quai 3, allée B',zone:'Ex. : Quai 3, chargement des camions',code:'Q03',site:'Ex. : Entrepôt de [VILLE]',ras:'Ex. : Parking visiteurs, point A',eqNom:'Quai de chargement 3',eqZone:'Zone expéditions',eqProd:'Niveleur de quai',eqTags:'Engins et circulation, Chute de hauteur',eqPerm:'Protocole de sécurité chargement / déchargement',stopLieu:'Ex. : Allée B, rack 12',stopDesc:'Ex. : palette mal gerbée en hauteur au-dessus de l’allée'}},
+ industrie:{label:'Industrie / production',suffix:'',poste:'le poste de garde',auPoste:'au poste de garde',posteCap:'Poste de garde du site',mode:'evac',icpe:'icpe',
+  ai:'un site industriel de production',haz:['machines','chimique','elec','engins','bruit','incendie','hauteur','confine','pression','levage','chute','coact'],permits:['consig','feu','confine','hauteur','levage'],sos:['blesse','feu','gaz','malaise','autre'],
+  ind:['Fuite, feu ou rejet','Ajoute l’alerte des secours et la DREAL si le site est classé (ICPE)'],scanSub:'Machines, presses, convoyeurs, cuves',
+  ph:{lieu:'Ex. : Atelier 2, presse P12',zone:'Ex. : Presse P12, changement d’outil',code:'P12',site:'Ex. : Usine de [VILLE]',ras:'Ex. : Parking nord, point R2',eqNom:'Presse hydraulique P12',eqZone:'Atelier emboutissage',eqProd:'Tôles acier',eqTags:'Pièces en mouvement, Bruit',eqPerm:'Consignation des énergies',stopLieu:'Ex. : Atelier 2, ligne 3',stopDesc:'Ex. : carter de protection retiré sur le convoyeur'}},
+ tertiaire:{label:'Bureaux / commerce / services',suffix:'',poste:'l’accueil sécurité',auPoste:'à l’accueil sécurité',posteCap:'Accueil / responsable sécurité',mode:'evac',icpe:'',
+  ai:'des bureaux ou un établissement de services',haz:['chute','tms','incendie','elec','routier','hauteur','coact','chaleur'],permits:['feu','hauteur','consig'],sos:['blesse','feu','malaise','autre'],
+  ind:['Incendie ou fuite','Ajoute l’alerte des secours et l’évacuation'],scanSub:'Locaux techniques, armoires électriques, issues de secours',
+  ph:{lieu:'Ex. : 3e étage, salle de réunion B',zone:'Ex. : Local archives, rangement en hauteur',code:'LT1',site:'Ex. : Siège social, [VILLE]',ras:'Ex. : Parvis devant l’entrée principale',eqNom:'Local technique 1',eqZone:'Sous-sol',eqProd:'Tableau électrique général',eqTags:'Électrique, Incendie',eqPerm:'Habilitation électrique',stopLieu:'Ex. : Escalier B, 2e étage',stopDesc:'Ex. : câble en travers du passage dans l’open space'}}
+};
+const SECTOR_ORDER = ['petro','btp','logistique','industrie','tertiaire'];
+const DEFAULT_SECTOR = 'petro';
+let T = SECTORS[DEFAULT_SECTOR];
+const sectorId = () => SECTORS[S.cfg.sector] ? S.cfg.sector : DEFAULT_SECTOR;
+/* Exemples de démonstration propres à chaque secteur (affichés à la place des données réelles tant qu’il n’y en a pas) */
+const EX_AT = '2026-10-29T12:00:00Z';
+const SECTOR_EX = {
+ petro:{equip:[
+   {code:'B12',nom:'Bac B12',zone:'Parc de stockage',produit:'Brut léger',tags:['Zone ATEX 1','H₂S possible','Espace confiné'],consignes:['Permis de pénétrer + bon de consignation','Isolement par joints pleins sur toutes les lignes','Mesure d’atmosphère en continu (O₂, explosivité, H₂S)','Surveillant extérieur et trépied de sauvetage en place'],permis:'Permis de pénétrer + bon de consignation'},
+   {code:'P204',nom:'Pompe P-204',zone:'Unité de distillation',produit:'Naphta',tags:['Zone ATEX 2','Pression / vapeur'],consignes:['Consigner la pompe et ses vannes d’isolement','Purger et décompresser avant ouverture','Explosimétrie si travail par point chaud'],permis:'Bon de consignation + permis de travail'},
+   {code:'CH03',nom:'Poste de chargement 3',zone:'Expéditions',produit:'Gazole',tags:['Citernes','Zone ATEX 1'],consignes:['Protocole de sécurité signé par le transporteur','Mise à la terre de la citerne avant chargement'],permis:'Protocole de sécurité chargement / déchargement'}],
+  risks:[['Bac B12 – nettoyage intérieur','confine',3,4,'B12'],['Grand arrêt – coactivité de plusieurs entreprises','coact',3,3,null],['Pompe P-204 – soudure sur ligne','atex',2,4,'P204'],['Désulfuration – échantillonnage','h2s',2,4,null],['Poste de chargement 3 – citernes','citerne',2,3,'CH03'],['Travaux extérieurs en été','chaleur',3,2,null],['Bac B12 – accès au toit','hauteur',2,3,'B12']]},
+ btp:{equip:[
+   {code:'ECH1',nom:'Échafaudage façade nord',zone:'Bâtiment B',produit:'Échafaudage de pied',tags:['Travail en hauteur','Coactivité'],consignes:['Vérifier l’étiquette de réception du jour','Garde-corps complets à tous les niveaux','Aucune modification sans le monteur habilité'],permis:'Autorisation de travail en hauteur'},
+   {code:'GRU1',nom:'Grue à tour G1',zone:'Aire de levage',produit:'Flèche 40 m',tags:['Levage','Charges suspendues'],consignes:['Personne sous la charge','Arrêt du levage au-delà du vent maximal du constructeur','Communication radio avec le chef de manœuvre'],permis:'Plan de levage'},
+   {code:'TR1',nom:'Tranchée réseaux',zone:'Voirie est',produit:'Fouille de 1,80 m',tags:['Ensevelissement','Réseaux enterrés'],consignes:['Blindage en place avant toute descente','Échelle d’accès installée','Jamais seul en fouille'],permis:'DT-DICT + autorisation de fouille'}],
+  risks:[['Échafaudage façade nord – pose de bardage','hauteur',3,4,'ECH1'],['Grue G1 – levage de prédalles','levage',2,4,'GRU1'],['Tranchée réseaux – pose de canalisations','fouille',2,4,'TR1'],['Accès chantier – engins et piétons','engins',3,3,null],['Plusieurs corps d’état au même niveau','coact',3,2,null],['Travaux de façade en été','chaleur',3,2,null]]},
+ logistique:{equip:[
+   {code:'Q03',nom:'Quai de chargement 3',zone:'Expéditions',produit:'Niveleur de quai',tags:['Engins et circulation','Chute de hauteur'],consignes:['Camion calé avant l’entrée du chariot','Chauffeur dans la zone d’attente prévue','Feu de quai au vert seulement quand tout est prêt'],permis:'Protocole de sécurité chargement / déchargement'},
+   {code:'CH07',nom:'Chariot élévateur CH-07',zone:'Réception',produit:'Chariot frontal 2,5 t',tags:['Engins et circulation','Levage'],consignes:['Vérification de prise de poste faite','Conducteur avec CACES et autorisation de conduite','Fourches basses pendant la circulation'],permis:'Autorisation de conduite'},
+   {code:'RB12',nom:'Rack allée B, travée 12',zone:'Stockage',produit:'Palettier 8 m',tags:['Stockage en hauteur'],consignes:['Respecter la charge maximale affichée','Signaler tout choc sur un montant','Ne jamais escalader les racks'],permis:''}],
+  risks:[['Quai 3 – départ du camion pendant le chargement','engins',2,4,'Q03'],['Allée B – croisement chariots et piétons','engins',3,3,'CH07'],['Rack B12 – montant endommagé','stockage',2,4,'RB12'],['Préparation de commandes – port de charges','chute',3,2,null],['Zone de charge des batteries','incendie',2,3,null],['Livraisons – trajets routiers','routier',2,3,null]]},
+ industrie:{equip:[
+   {code:'P12',nom:'Presse hydraulique P12',zone:'Atelier emboutissage',produit:'Tôles acier',tags:['Pièces en mouvement','Bruit'],consignes:['Consigner la presse avant tout changement d’outil','Barrières immatérielles testées à la prise de poste','Ne jamais neutraliser une sécurité'],permis:'Consignation des énergies'},
+   {code:'CV3',nom:'Convoyeur ligne 3',zone:'Assemblage',produit:'Convoyeur à bande',tags:['Happement'],consignes:['Carters en place avant démarrage','Arrêts d’urgence accessibles sur toute la longueur'],permis:'Consignation des énergies'},
+   {code:'CU1',nom:'Cuve de dégraissage',zone:'Traitement de surface',produit:'Solution alcaline',tags:['Produits chimiques','Espace confiné'],consignes:['Lunettes et gants adaptés','FDS affichée au poste','Permis de pénétrer pour le nettoyage intérieur'],permis:'Permis de pénétrer + bon de consignation'}],
+  risks:[['Presse P12 – changement d’outil','machines',3,4,'P12'],['Convoyeur ligne 3 – débourrage','machines',3,3,'CV3'],['Cuve de dégraissage – nettoyage intérieur','confine',2,4,'CU1'],['Atelier emboutissage – exposition au bruit','bruit',4,2,'P12'],['Circulation des chariots dans l’atelier','engins',2,3,null],['Stockage des produits chimiques','chimique',2,3,null]]},
+ tertiaire:{equip:[
+   {code:'LT1',nom:'Local technique 1',zone:'Sous-sol',produit:'Tableau électrique général',tags:['Électrique','Incendie'],consignes:['Accès réservé aux personnes habilitées','Porte fermée à clé','Rien de stocké devant le tableau'],permis:'Habilitation électrique'},
+   {code:'ESB',nom:'Escalier B',zone:'Bâtiment principal',produit:'Escalier de secours',tags:['Évacuation','Chute'],consignes:['Issue libre en permanence','Éclairage de sécurité vérifié'],permis:''},
+   {code:'AR1',nom:'Local archives',zone:'2e étage',produit:'Rayonnages',tags:['Chute','Manutention'],consignes:['Utiliser l’escabeau, jamais une chaise','Charges lourdes en bas'],permis:''}],
+  risks:[['Open space – câbles dans les passages','chute',3,2,null],['Postes de travail sur écran','tms',3,2,null],['Local technique – accès au tableau électrique','elec',1,4,'LT1'],['Escalier B – issue de secours encombrée','incendie',2,4,'ESB'],['Archives – rangement en hauteur','chute',2,3,'AR1'],['Déplacements chez les clients','routier',2,4,null]]}
+};
+const PERMITS_ALL = {
+ feu:{label:'Feu',title:'Permis de feu',items:['Zone balisée et débarrassée des matières combustibles','Mesure d’explosivité réalisée si l’atmosphère peut être explosive','Égouts, gaines et ouvertures voisins protégés','Extincteurs et moyens d’eau à proximité','Surveillant désigné pendant les travaux','Ronde post-travaux planifiée','Permis signé par le donneur d’ordre et l’intervenant']},
+ confine:{label:'Confiné',title:'Permis de pénétrer',items:['Capacité isolée (joints pleins, vannes) et consignée','Atmosphère mesurée : O₂, explosivité, toxiques','Ventilation forcée en marche','Surveillant extérieur présent en permanence','Trépied et treuil de sauvetage installés','Détecteur 4 gaz porté par l’intervenant','Plan de sauvetage revu avec l’équipe']},
+ consig:{label:'Consignation',title:'Bon de consignation',items:['Énergies identifiées : électrique, pression, mécanique, fluides','Séparation réalisée (vannes fermées, disjoncteur ouvert)','Cadenas personnel posé par chaque intervenant','Purge et décompression effectuées','Absence d’énergie vérifiée','Signalisation de consignation posée']},
+ hauteur:{label:'Hauteur',title:'Autorisation de travail en hauteur',items:['Protection collective en place (garde-corps, filets) ou nacelle','Échafaudage réceptionné ou nacelle vérifiée','Harnais et point d’ancrage contrôlés si pas de protection collective','Zone balisée au sol','Météo compatible (vent, pluie, gel)','Intervenants formés et aptes','Pas de travail isolé']},
+ fouille:{label:'Fouille',title:'Autorisation de fouille',items:['DT-DICT faites, réponses des exploitants de réseaux reçues','Réseaux enterrés marqués au sol','Blindage ou talutage prévu au-delà de 1,30 m','Garde-corps ou balisage en bordure de fouille','Déblais stockés à distance du bord','Accès par échelle installé','Personne ne travaille seul en fouille']},
+ levage:{label:'Levage',title:'Plan de levage',items:['Masse de la charge connue','Appareil et accessoires vérifiés (VGP à jour)','Zone balisée, personne sous la charge','Vent compatible avec les limites du constructeur','Chef de manœuvre désigné, communication définie','Grutier ou cariste titulaire du CACES','Élingage contrôlé avant la levée']},
+ quai:{label:'Quai',title:'Protocole chargement / déchargement',items:['Protocole de sécurité signé avec le transporteur','Camion calé et immobilisé','Clés remises ou feu de quai au rouge','Niveleur de quai en bon état','Chauffeur dans la zone d’attente prévue','Chargement arrimé avant le départ']}
+};
+let PERMITS = PERMITS_ALL;
+const SOS_ALL = [
  {id:'blesse',label:'Personne blessée',r:['Ne déplacez pas la victime sauf danger immédiat','Protégez la zone pour éviter un sur-accident','Restez près d’elle et parlez-lui']},
  {id:'feu',label:'Incendie',r:['Éloignez-vous et faites évacuer','Fermez les portes derrière vous','Rejoignez le point de rassemblement']},
  {id:'gaz',label:'Fuite de gaz',r:['Regardez la manche à air','Éloignez-vous perpendiculairement au vent','Ne portez jamais secours sans appareil respiratoire']},
  {id:'malaise',label:'Malaise',r:['Allongez la personne à l’ombre si possible','Vérifiez qu’elle respire','Allez chercher le défibrillateur le plus proche']},
- {id:'autre',label:'Autre danger',r:['Mettez-vous en sécurité','Décrivez la situation au poste de garde']}
+ {id:'autre',label:'Autre danger',r:['Mettez-vous en sécurité','Décrivez la situation {au_poste}']}
 ];
-const PERMITS = {
- feu:{label:'Feu',title:'Permis de feu',items:['Zone balisée et débarrassée des matières combustibles','Mesure d’explosivité réalisée et conforme','Égouts et ouvertures voisins obturés','Extincteurs et moyens d’eau à proximité','Surveillant désigné pendant les travaux','Ronde post-travaux planifiée','Permis signé par l’exploitant et l’intervenant']},
- confine:{label:'Confiné',title:'Permis de pénétrer',items:['Capacité isolée par joints pleins et consignée','Atmosphère mesurée : O₂, explosivité, H₂S','Ventilation forcée en marche','Surveillant extérieur présent en permanence','Trépied et treuil de sauvetage installés','Détecteur 4 gaz porté par l’intervenant','Plan de sauvetage revu avec l’équipe']},
- consig:{label:'Consignation',title:'Bon de consignation',items:['Énergies identifiées : électrique, pression, vapeur, produit','Séparation réalisée (vannes fermées, disjoncteur ouvert)','Cadenas personnel posé par chaque intervenant','Purge et décompression effectuées','Absence d’énergie vérifiée','Signalisation de consignation posée']}
-};
+const SOS_GAZ_GEN = ['Éloignez-vous de la fuite et faites évacuer','N’actionnez aucun appareil électrique','Ne portez jamais secours sans appareil respiratoire'];
+let SOS_T = SOS_ALL, SOS_LOOK = SOS_ALL;
+const sosT = id => SOS_LOOK.find(x => x.id === id) || SOS_LOOK[SOS_LOOK.length - 1];
+function applySector() {
+  const sid = sectorId(); T = SECTORS[sid];
+  const sub = s => typeof s === 'string' ? s.replace(/\{poste\}/g, T.poste).replace(/\{au_poste\}/g, T.auPoste)
+    : Array.isArray(s) ? s.map(sub) : (s && typeof s === 'object') ? Object.fromEntries(Object.entries(s).map(([k, v]) => [k, sub(v)])) : s;
+  const all = HAZ.map(sub);
+  DM = Object.fromEntries(all.map(d => [d.id, d]));
+  D = T.haz.map(id => DM[id]).filter(Boolean);
+  PERMITS = Object.fromEntries(T.permits.map(k => [k, PERMITS_ALL[k]]));
+  SOS_LOOK = SOS_ALL.map(x => x.id === 'gaz' && sid !== 'petro' ? Object.assign({}, x, { r: SOS_GAZ_GEN }) : x).map(sub);
+  SOS_T = T.sos.map(id => SOS_LOOK.find(x => x.id === id)).filter(Boolean);
+  const has = id => D.some(x => x.id === id);
+  if (!has(ui.decl.type)) ui.decl.type = D[0].id;
+  if (!has(ui.ev.danger)) ui.ev.danger = D[0].id;
+  if (!has(ui.sol)) ui.sol = D[0].id;
+  if (!PERMITS[ui.permitKind]) ui.permitKind = T.permits[0];
+  if (!SOS_T.some(x => x.id === ui.sosType)) ui.sosType = SOS_T[0].id;
+}
+/* Données affichées = données réelles + exemples du secteur choisi (les anciens exemples enregistrés en base sont masqués) */
+function mergeData() {
+  const sid = sectorId(), X = SECTOR_EX[sid], show = S.cfg.examples !== false;
+  const realE = S.equipDb.filter(e => !e.exemple), realR = S.risksDb.filter(r => !r.exemple);
+  const exE = show ? X.equip.filter(v => !realE.some(e => e.code === v.code)).map(v => Object.assign({ id: 'vx-' + v.code, exemple: true, virtual: true }, v)) : [];
+  const exR = show ? X.risks.map(([zone, danger, p, g, equip], i) => ({ id: 'vx-' + sid + '-' + i, zone, danger, p, g, equip, done: false, exemple: true, virtual: true, at: EX_AT })) : [];
+  S.equip = realE.concat(exE).sort((a, b) => String(a.code).localeCompare(String(b.code)));
+  S.risks = realR.concat(exR);
+}
+const NIV = {1:'Presque-accident',2:'Sans arrêt',3:'Avec arrêt',4:'Grave',5:'Mortel'};
+const VIC = {aucune:'Aucune victime',sal:'Salarié',int:'Intérimaire',ee:'Entreprise ext.'};
+const PL = ['Rare','Possible','Probable','Fréquente'], GL = ['Mineure','Notable','Grave','Très grave'];
 const SLIDES = [{"sec": "TamisVigie · Formation sécurité", "title": "Droit d’arrêt de travail", "pts": ["Stop Work Authority : chacun a le pouvoir d’arrêter un travail dangereux, à tout moment.", "Sensibilisation HSE pour tous les personnels, sous-traitants inclus."], "note": "Bonjour à toutes et à tous. Aujourd'hui, nous parlons d'un outil simple mais essentiel : le droit d'arrêt de travail, ou « Stop Work Authority ». L'idée est la suivante : chaque personne présente sur le site, quel que soit son poste ou son ancienneté, a le droit — et le devoir — d'arrêter un travail qu'elle juge dangereux. À la fin de cette session, vous saurez ce qu'est ce droit, qui peut l'exercer, quand l'utiliser et comment le faire concrètement.", "img": "slides/slide-01.jpg"}, {"sec": "01 · Comprendre", "title": "Qu’est-ce que le droit d’arrêt de travail ?", "pts": ["Il donne à chaque salarié le droit de faire cesser immédiatement un travail dangereux.", "Il s’utilise dès qu’on perçoit une condition ou un comportement dangereux pouvant mener à un événement indésirable.", "C’est l’occasion de corriger un danger et de stopper un acte à risque avant qu’il ne provoque un accident.", "Parfois, le travail le plus important que vous puissiez faire… c’est d’arrêter de travailler."], "note": "Alors, qu'est-ce que le droit d'arrêt de travail, exactement ? C'est le droit donné à chaque salarié d'arrêter un travail qu'il estime dangereux. On l'utilise chaque fois qu'on perçoit une condition dangereuse ou un comportement à risque qui pourrait entraîner un événement indésirable, et chaque fois qu'on est sincèrement inquiet pour sa propre santé ou sa sécurité, ou pour celle des autres. Faire un « Stop » est l'occasion de corriger un danger et de stopper un acte à risque AVANT qu'il ne se produise. Si vous voyez quelque chose qui vous paraît réellement dangereux, ou un comportement à risque en cours, souvenez-vous : parfois, le travail le plus important que vous puissiez faire, c'est d'arrêter de travailler.", "img": "slides/slide-02.jpg"}, {"sec": "01 · Comprendre", "title": "Qui peut arrêter le travail ? Tout le monde.", "pts": ["Vous, quel que soit votre poste ou votre ancienneté.", "Vos collègues, au sein de votre équipe comme des autres.", "Les sous-traitants : entreprises extérieures et intérimaires.", "L’encadrement : chefs d’équipe, superviseurs et managers.", "Les équipes terrain : exploitation, maintenance, travaux sur site.", "Les fonctions support : bureaux, services administratifs, visiteurs.", "Personne ne sera jamais sanctionné pour avoir arrêté un travail par souci de sécurité."], "note": "Qui peut exercer le droit d'arrêt de travail ? La réponse est très simple : tout le monde. Vous, vos collègues, les entreprises extérieures et les intérimaires, votre chef d'équipe ou votre manager, que vous travailliez en exploitation, sur le terrain ou dans un bureau. Nous avons tous le droit d'arrêter un travail pour la sécurité, et personne ne sera sanctionné pour l'avoir fait. Un « Stop » ne prend souvent que quelques minutes : par exemple, si vous voyez quelqu'un sur le point de se blesser, c'est le bon moment pour s'arrêter et lui proposer votre aide. Point de repère pour la France : ce droit d'arrêt interne complète le droit d'alerte et de retrait prévu par le Code du travail (articles L4131-1 et suivants), qui permet à tout salarié de se retirer d'une situation présentant un danger grave et imminent, sans sanction ni retenue de salaire. [À valider avec le service HSE / juridique du site.]", "img": "slides/slide-03.jpg"}, {"sec": "01 · Comprendre", "title": "Quand utiliser mon droit d’arrêt ?", "pts": ["Dès qu’une situation menace les personnes, les équipements ou l’environnement. Par exemple :", "Changement de périmètre ou de mode opératoire", "Changement des conditions (météo, atmosphère…)", "Situation d’urgence", "Équipement mal utilisé", "Manque de connaissances, de compréhension ou d’information", "Presque-accident, condition dangereuse, acte dangereux, déclenchement d’une alarme", "Un risque de blessure ? Ne l’ignorez pas : STOP, et sécurisez."], "note": "Quand faut-il utiliser son droit d'arrêt ? Chaque fois que l'on constate des conditions qui menacent les personnes, les équipements ou l'environnement. Quelques exemples. Un changement de périmètre ou de mode opératoire : par exemple, une tâche déplacée temporairement dans une autre zone, ou un outil différent de celui prévu. Un changement de conditions : si vous conduisez et qu'une tempête de neige survient, la route devient dangereuse — sur site, c'est la même chose avec le vent, la chaleur ou une atmosphère qui évolue. Une situation d'urgence : un incendie, un événement météo violent, ou un collègue qui fait un malaise pendant le travail. Un équipement mal utilisé : un outil employé pour un usage auquel il n'est pas destiné. Un manque de connaissances ou d'information : par exemple, quelqu'un qui débute à un poste et n'est pas sûr de la marche à suivre. Et bien sûr les presque-accidents, les conditions dangereuses, les actes dangereux et les alarmes. Retenez : dès qu'il y a un risque que quelque chose ou quelqu'un soit blessé, ne l'ignorez pas. Arrêtez, et assurez-vous que c'est sûr.", "img": "slides/slide-04.jpg"}, {"sec": "02 · Agir", "title": "Arrêter un comportement à risque", "pts": ["1. Une procédure mal suivie ou un geste à risque ? Prenez l’initiative : demandez une pause.", "2. Échangez avec votre collègue pour que chacun connaisse la façon sûre de continuer.", "Comportements à danger imminent : travail en hauteur sans protection antichute, travail par point chaud près de matières inflammables, non-respect de la consignation (cadenassage), entrée non conforme en espace confiné, passage ou stationnement sous une charge levée, EPI inadaptés ou non portés."], "note": "Parfois, ce n'est pas une situation qui est dangereuse, c'est un comportement. Quand vous voyez une procédure qui n'est pas correctement suivie, ou un comportement à risque en cours, prenez l'initiative et demandez une courte pause. Puis parlez avec votre collègue : dites-lui que votre objectif est de veiller sur lui, pour qu'il rentre chez lui en bonne santé — et assurez-vous que tout le monde connaît la façon sûre de continuer. Exemples de comportements qui exposent à un danger imminent : travailler en hauteur sans protection antichute ; réaliser un travail par point chaud près de matières inflammables ; ne pas respecter la consignation des énergies (cadenassage) ; entrer dans un espace confiné sans respecter la procédure ; passer ou stationner sous une charge levée ; ne pas porter les EPI adaptés. Un mot pour les nouveaux arrivants : si vous débutez au poste, vous avez exactement le même droit d'arrêter — et c'est souvent vous qui voyez ce que les autres ne voient plus.", "img": "slides/slide-05.jpg"}, {"sec": "02 · Agir · Ne comptez pas sur les autres", "title": "Je vois. J’agis. STOP !", "pts": ["Prendre la parole peut sauver une vie.", "On vous demande d’arrêter ? Arrêtez immédiatement.", "Vos collègues veulent vous protéger. La sécurité est l’affaire de tous."], "note": "Chacun d'entre nous a le droit, et le devoir, d'exercer son droit d'arrêt. Ne partez pas du principe que quelqu'un d'autre va s'en occuper. Retenez trois mots : je vois, j'agis, STOP ! Il est facile de se dire « ce n'est pas à moi de dire aux autres quoi faire » ou « ils savent sûrement ce qu'ils font, qui suis-je pour les arrêter ? ». Pourtant, vous pourriez sauver la vie de quelqu'un en prenant la parole et en arrêtant le travail pour la sécurité. Et l'inverse est vrai : si quelqu'un vous demande d'arrêter, vous devez arrêter le travail immédiatement. Vos collègues ne cherchent pas à vous punir, ils cherchent à vous protéger. La sécurité est l'affaire de tous.", "img": "slides/slide-06.jpg"}, {"sec": "02 · Agir", "title": "Comment exercer le droit d’arrêt ? 6 étapes", "pts": ["1. Arrêter le travail : stopper l’activité et mettre la zone en sécurité.", "2. Prévenir le superviseur, et toute personne exposée au danger.", "3. Analyser la situation : ensemble, comprendre le risque et ses causes.", "4. Corriger le problème : inspection par des personnes qualifiées, actions correctives.", "5. Reprendre le travail : seulement quand la situation est sûre pour tous.", "6. Assurer le suivi : partager le retour d’expérience pour éviter la récidive."], "note": "Comment utilise-t-on concrètement le droit d'arrêt ? Si le problème est simple, on arrête, on corrige et on reprend. Mais si le problème est plus compliqué — si vous ne pouvez pas le résoudre immédiatement ou s'il vous faut de l'aide — voici les étapes. Côté personne qui arrête le travail : un, arrêter le travail et sécuriser la zone. Deux, prévenir votre superviseur ou votre manager, ainsi que toute personne qui pourrait être exposée à la situation dangereuse. Trois, analyser la situation : vous, les autres personnes concernées et le superviseur discutez ensemble du danger et de ses causes. Ensuite interviennent les personnes qui traitent le problème. Quatre, corriger : en général, la zone est inspectée par des personnes qualifiées — encadrement, HSE, maintenance — qui définissent les actions correctives. Cinq, reprendre le travail, uniquement quand la situation est redevenue sûre pour tout le monde. Six, assurer le suivi : on enregistre l'arrêt, on partage le retour d'expérience et on vérifie que les mesures tiennent dans la durée. [Adapter au circuit de remontée propre au site.]", "img": "slides/slide-07.jpg"}, {"sec": "03 · Lever les freins", "title": "Pourquoi n’ose-t-on pas arrêter le travail ?", "pts": ["La perception : « Je ne vois pas le danger. » « Le risque ne me semble pas assez grave. »", "La compréhension : « Je n’ai pas l’autorité pour intervenir dans cette situation. »", "La relation avec l’équipe : « Je ne veux pas froisser un collègue. » « Le groupe me pousse à me taire. » « J’ai peur de me tromper et d’être ridicule. »", "La relation avec la hiérarchie : « Je crains des conséquences si l’arrêt pénalise la production. »"], "note": "Parlons franchement des raisons pour lesquelles on n'utilise pas son droit d'arrêt. D'abord, la perception. On ne perçoit pas toujours la situation comme dangereuse : on a déjà fait la même chose de la même façon, et rien ne s'est passé. Mais si c'était simplement de la chance ? On peut aussi penser que le risque n'est pas assez grave pour justifier un arrêt, surtout quand on a presque fini. Sachez pourtant qu'arrêter le travail ne veut pas forcément dire arrêter l'unité ou le site entier : la plupart du temps, un arrêt se règle en quelques minutes. Ensuite, la compréhension : on peut croire qu'on n'a pas l'autorité pour intervenir. Comme on l'a vu, tout le monde l'a. Puis la relation avec l'équipe : on ne veut pas froisser un collègue, on ressent la pression du groupe, ou on a peur de mal interpréter la situation et d'être ridicule. Enfin la relation avec la hiérarchie : on craint des conséquences si l'arrêt impacte la production. Notre message est clair : personne ne sera sanctionné pour un arrêt fait de bonne foi pour la sécurité. Question pour la salle : lequel de ces freins avez-vous déjà ressenti ?", "img": "slides/slide-08.jpg"}, {"sec": "03 · Retenir", "title": "L’essentiel à retenir", "pts": ["1. Restez attentif à votre environnement, en permanence.", "2. Pensez aux dangers possibles de chaque tâche.", "3. Danger imminent ? Arrêtez le travail.", "4. Prévenez votre superviseur.", "5. Expliquez le danger que vous percevez.", "6. Le superviseur traite le problème avec vous.", "Danger imminent : toute condition, action ou pratique présentant un danger qui pourrait raisonnablement causer un dommage physique."], "note": "Récapitulons. Un : restez attentif à votre environnement en permanence — gardez l'œil ouvert sur tout danger qui pourrait vous toucher, vous ou vos collègues. Deux : pensez aux dangers possibles de chaque tâche, surtout quand vous faites quelque chose de nouveau ou de différent de d'habitude. Prenez cinq minutes : qu'est-ce qui pourrait mal tourner ? Est-ce que cela peut blesser quelqu'un ou avoir un impact sur l'environnement ? Trois : si vous percevez un danger imminent, arrêtez le travail. Un danger imminent, c'est toute condition, action ou pratique présentant un danger qui pourrait raisonnablement causer un dommage physique. Par exemple, un objet au sol sur lequel quelqu'un pourrait trébucher : il suffit d'une minute pour s'arrêter et le signaler. Demandez-vous : si je fais ça, que peut-il arriver — à moi, à vous, à l'équipe ? Si la réponse peut être une blessure, on arrête. Ensuite : quatre, prévenez votre superviseur ; cinq, expliquez le danger perçu ; six, le superviseur traite le problème avec vous.", "img": "slides/slide-09.jpg"}, {"sec": "En résumé", "title": "Repérer. Arrêter. Signaler.", "pts": ["Repérer : je reste attentif et j’identifie le danger.", "Arrêter : j’utilise mon droit d’arrêt, sans hésiter.", "Signaler : je préviens et je participe à la solution.", "Dans le doute, on s’arrête."], "note": "Pour conclure, trois verbes à garder en tête : repérer, arrêter, signaler. Repérer : je reste attentif à mon environnement et j'identifie les dangers. Arrêter : j'utilise mon droit d'arrêt sans hésiter, quel que soit mon poste. Signaler : je préviens mon superviseur et je participe à la recherche de solution. Et si vous ne deviez retenir qu'une phrase : dans le doute, on s'arrête. Merci de votre attention — avez-vous des questions ou des situations vécues que vous aimeriez partager ?", "img": "slides/slide-10.jpg"}];
 const QUIZ = [{"q": "Qui peut arrêter un travail qu’il juge dangereux ?", "o": ["Seulement l’encadrement", "Seulement le service HSE", "Tout le monde, sous-traitants et intérimaires compris", "Seulement les salariés expérimentés"], "a": 2, "why": "Diapositive 3 : nous avons tous le droit d’arrêter, quel que soit le poste ou l’ancienneté."}, {"q": "Un collègue travaille en hauteur sans protection antichute. Que faites-vous ?", "o": ["Je laisse faire, il connaît son travail", "Je demande une pause et j’échange avec lui sur la façon sûre de continuer", "J’attends la fin de sa tâche pour en parler", "J’en parle au service HSE la semaine suivante"], "a": 1, "why": "Diapositive 5 : prenez l’initiative, demandez une pause, puis échangez avec votre collègue."}, {"q": "Quelle est la première étape quand vous arrêtez le travail ?", "o": ["Rédiger un rapport", "Arrêter l’activité et mettre la zone en sécurité", "Corriger soi-même le problème", "Attendre l’arrivée du superviseur"], "a": 1, "why": "Diapositive 7 : étape 1, arrêter le travail et mettre la zone en sécurité."}, {"q": "Quand peut-on reprendre le travail ?", "o": ["Après 15 minutes d’arrêt", "Dès que la production l’exige", "Seulement quand la situation est sûre pour tous", "Dès que le superviseur est arrivé"], "a": 2, "why": "Diapositive 7 : étape 5, reprendre seulement quand la situation est sûre pour tous."}, {"q": "Risquez-vous une sanction pour avoir arrêté un travail de bonne foi, par souci de sécurité ?", "o": ["Oui, si l’arrêt pénalise la production", "Oui, si le danger n’était finalement pas réel", "Non, jamais", "Seulement si vous êtes nouveau au poste"], "a": 2, "why": "Diapositives 3 et 8 : personne ne sera sanctionné pour un arrêt fait de bonne foi pour la sécurité."}, {"q": "Quels sont les trois verbes à retenir ?", "o": ["Observer, noter, transmettre", "Repérer, arrêter, signaler", "Prévenir, attendre, reprendre", "Vérifier, signer, archiver"], "a": 1, "why": "Diapositive 10 : repérer, arrêter, signaler. Dans le doute, on s’arrête."}];
 const STOP_M = ["Changement de périmètre ou de mode opératoire", "Changement des conditions (météo, atmosphère…)", "Situation d’urgence", "Équipement mal utilisé", "Manque de connaissances ou d’information", "Presque-accident", "Condition dangereuse", "Comportement à risque", "Déclenchement d’une alarme"];
@@ -306,7 +426,7 @@ const svg = (n, s = 22, w = 2) => `<svg width="${s}" height="${s}" viewBox="0 0 
 const backLink = (href, title, sub) => `<div class="top" style="justify-content:flex-start"><a class="iconbtn" href="${href}" aria-label="Retour">${svg('back')}</a><div><h1 style="font-size:22px">${title}</h1>${sub ? `<span class="small muted">${sub}</span>` : ''}</div></div>`;
 
 /* ---------- État ---------- */
-const S = { cfg:{}, risks:[], incidents:[], sos:[], permits:[], equip:[], stops:[], formation:[], me:{id:null}, canEdit:false, dbState:'loading' };
+const S = { cfg:{}, risks:[], incidents:[], sos:[], permits:[], equip:[], equipDb:[], risksDb:[], stops:[], formation:[], me:{id:null}, canEdit:false, dbState:'loading' };
 const ui = {
  sosType:'blesse', sosLieu:'', mySos:null, sosErr:'',
  riskFilter:'all', evalOpen:false, openRisk:null, ev:{zone:'',danger:'atex',p:2,g:2,equip:''},
@@ -355,7 +475,7 @@ function render(force) {
   const r = route();
   $('#view').innerHTML = VIEWS[r]();
   renderBanner(); renderTabs(r); fillNames();
-  $('#siteName').textContent = S.cfg.siteName ? S.cfg.siteName + ' · Seveso seuil haut' : 'Prévention des accidents';
+  $('#siteName').textContent = S.cfg.siteName ? S.cfg.siteName + T.suffix : 'Prévention des accidents · ' + T.label;
 }
 document.addEventListener('focusout', () => setTimeout(() => { if (pending) render(); }, 0));
 /* Notification de déclaration : #inc=ID ouvre cette déclaration dans le journal */
@@ -390,9 +510,9 @@ function activeSos() { const lim = Date.now() - 24 * 3600e3; return S.sos.filter
 function renderBanner() {
   const list = activeSos();
   let h = '';
-  if (S.dbState === 'off') h += `<div class="note warn">Données partagées indisponibles sur cet affichage : les déclarations ne seront pas enregistrées. En cas d’urgence, appelez directement le poste de garde.</div>`;
+  if (S.dbState === 'off') h += `<div class="note warn">Données partagées indisponibles sur cet affichage : les déclarations ne seront pas enregistrées. En cas d’urgence, appelez directement ${esc(T.poste)}.</div>`;
   h += list.slice(0, 3).map(s => {
-    const t = SOS_T.find(x => x.id === s.type) || SOS_T[4];
+    const t = sosT(s.type);
     return `<div class="alert" role="alert">
       <span class="tiny" style="font-weight:700;letter-spacing:.06em">${s.status === 'prise' ? 'SOS PRIS EN CHARGE' : 'ALERTE SOS EN COURS'} · ${esc(hhmm(s.at))}</span>
       <strong style="font-family:var(--display);font-size:18px">${esc(t.label)}${s.equipName ? ' · ' + esc(s.equipName) : ''}</strong>
@@ -426,7 +546,7 @@ const VIEWS = {
   const recent = S.incidents.slice(0, 3);
   return `
   <div class="stack-s"><span class="small muted">Bonjour,</span><h1>Travaillons en sécurité aujourd’hui</h1></div>
-  <a class="sos-card" href="#sos"><span class="dot">SOS</span><span><b>Alerte immédiate</b><span class="small">Prévient le poste de garde et toute l’équipe</span></span></a>
+  <a class="sos-card" href="#sos"><span class="dot">SOS</span><span><b>Alerte immédiate</b><span class="small">Prévient ${esc(T.poste)} et toute l’équipe</span></span></a>
   ${SUPA ? pushCard() : ''}
   <a class="stopcard" href="#stop"><span class="oct" aria-hidden="true">${stopSign(58)}</span><span><b>J’arrête le travail</b><span class="small">Droit d’arrêt : un danger ? STOP, puis les 6 étapes</span></span></a>
   ${myForm ? '' : `<a class="card" href="#formation" style="display:flex;gap:12px;align-items:center;text-decoration:none;color:inherit;border-color:var(--accent)"><span class="badge lv-info">À faire</span><span class="grow" style="display:flex;flex-direction:column;gap:2px;flex:1"><strong class="small">Formation : droit d’arrêt de travail</strong><span class="tiny muted">10 diapositives et un quiz de 6 questions</span></span>${svg('chev',18)}</a>`}
@@ -439,7 +559,7 @@ const VIEWS = {
    <div class="grid2">
     <a class="action" href="#declarer"><span class="ic" style="background:var(--danger-soft);color:var(--danger-ink)">${svg('cam',20)}</span><span><strong>Déclarer</strong><small>Photo et dictée</small></span></a>
     <a class="action" href="#scanner"><span class="ic" style="background:var(--accent-soft);color:var(--accent-ink)">${svg('scan',20)}</span><span><strong>Scanner</strong><small>QR d’un équipement</small></span></a>
-    <a class="action" href="#permis"><span class="ic" style="background:var(--ok-soft);color:var(--ok-ink)">${svg('clip',20)}</span><span><strong>Check-list permis</strong><small>Feu, confiné, consignation</small></span></a>
+    <a class="action" href="#permis"><span class="ic" style="background:var(--ok-soft);color:var(--ok-ink)">${svg('clip',20)}</span><span><strong>Check-list permis</strong><small>${esc(Object.values(PERMITS).map(x => x.label).join(', '))}</small></span></a>
     <a class="action" href="#solutions"><span class="ic" style="background:var(--warn-soft);color:var(--warn-ink)">${svg('bulb',20)}</span><span><strong>Solutions</strong><small>Par type de danger</small></span></a>
     <a class="action" href="#formation"><span class="ic" style="background:var(--surface-2);color:var(--fg)">${svg('book',20)}</span><span><strong>Formation</strong><small>${myForm ? 'Validée · revoir' : 'Droit d’arrêt · à faire'}</small></span></a>
     <a class="action" href="#stop"><span class="ic" style="background:#F2B705;color:#111A2B">${svg('hand',20)}</span><span><strong>Arrêts STOP</strong><small>${stopsOpen ? stopsOpen + ' en cours' : 'Suivi des 6 étapes'}</small></span></a>
@@ -458,12 +578,12 @@ const VIEWS = {
 
  sos() {
   const mine = ui.mySos && S.sos.find(s => s.id === ui.mySos && (s.status === 'active' || s.status === 'prise'));
-  const t = SOS_T.find(x => x.id === (mine ? mine.type : ui.sosType)) || SOS_T[0];
+  const t = mine ? sosT(mine.type) : (SOS_T.find(x => x.id === ui.sosType) || SOS_T[0]);
   const poste = S.cfg.poste || (window.VIGIE_CONFIG || {}).posteGarde || '[NUMÉRO INTERNE]';
   if (mine) return `${backLink('#accueil', 'Alerte SOS')}
    <div class="alert"><span class="tiny" style="font-weight:700;letter-spacing:.06em">${mine.status === 'prise' ? 'PRISE EN CHARGE' : 'ALERTE ENVOYÉE'} · ${esc(hhmm(mine.at))}</span>
     <strong style="font-family:var(--display);font-size:22px">${mine.status === 'prise' ? 'Les secours du site arrivent' : 'Toute l’équipe est prévenue'}</strong>
-    <span class="small">${esc(t.label)}${mine.equipName ? ' · ' + esc(mine.equipName) : ''}. Appelez aussi le poste de garde : ${/\d/.test(poste) ? `<a href="tel:${esc(poste.replace(/\s/g, ''))}" style="color:inherit;font-weight:700">${esc(poste)}</a>` : esc(poste)}.</span></div>
+    <span class="small">${esc(t.label)}${mine.equipName ? ' · ' + esc(mine.equipName) : ''}. Appelez aussi ${esc(T.poste)} : ${/\d/.test(poste) ? `<a href="tel:${esc(poste.replace(/\s/g, ''))}" style="color:inherit;font-weight:700">${esc(poste)}</a>` : esc(poste)}.</span></div>
    <div class="card stack-s"><h2>En attendant les secours</h2><ol>${t.r.map(x => `<li>${esc(x)}</li>`).join('')}</ol></div>
    ${numbersCard()}
    <button class="btn block" data-act="sos-close" data-id="${esc(mine.id)}">Annuler l’alerte (fausse alerte ou situation réglée)</button>`;
@@ -489,8 +609,8 @@ const VIEWS = {
    <div class="stack-s"><span class="label">Type d’événement</span><div class="chips">${D.map(x => `<button class="chip" aria-pressed="${d.type === x.id}" data-act="decl" data-k="type" data-v="${x.id}">${x.label}</button>`).join('')}</div></div>
    <div class="stack-s"><span class="label">Gravité</span><div class="chips">${Object.keys(NIV).map(n => `<button class="chip" aria-pressed="${d.niv === +n}" data-act="decl" data-k="niv" data-v="${n}">${NIV[n]}</button>`).join('')}</div></div>
    <div class="stack-s"><span class="label">Victime</span><div class="chips">${Object.keys(VIC).map(k => `<button class="chip" aria-pressed="${d.vic === k}" data-act="decl" data-k="vic" data-v="${k}">${VIC[k]}</button>`).join('')}</div></div>
-   <button class="check" role="switch" aria-checked="${d.ind}" data-act="decl-ind"><span class="box">${svg('check',16,3)}</span><span style="flex:1"><strong>Fuite, feu ou rejet</strong><br><span class="tiny muted">Ajoute la déclaration à la DREAL et l’alerte POI</span></span></button>
-   <div class="field"><label for="lieu">Lieu</label><input class="input" id="lieu" data-bind="decl.lieu" value="${esc(d.lieu || (lastEquip ? lastEquip.nom : ''))}" placeholder="Ex. : Parc de stockage, bac B12"></div>
+   <button class="check" role="switch" aria-checked="${d.ind}" data-act="decl-ind"><span class="box">${svg('check',16,3)}</span><span style="flex:1"><strong>${esc(T.ind[0])}</strong><br><span class="tiny muted">${esc(T.ind[1])}</span></span></button>
+   <div class="field"><label for="lieu">Lieu</label><input class="input" id="lieu" data-bind="decl.lieu" value="${esc(d.lieu || (lastEquip ? lastEquip.nom : ''))}" placeholder="${esc(T.ph.lieu)}"></div>
    ${ui.declErr ? `<div class="note err">${esc(ui.declErr)}</div>` : ''}
    <button class="btn primary block" data-act="decl-send" ${ui.declBusy ? 'disabled' : ''}>${ui.declBusy ? 'Envoi…' : 'Envoyer au service HSE'}</button>`;
  },
@@ -511,7 +631,7 @@ const VIEWS = {
   const o = openRisks();
   return `<div class="top"><div><h1>Risques</h1><span class="small muted">${o.length} ouverts · ${o.filter(r => r.p * r.g >= 8).length} prioritaires</span></div><button class="btn primary sm" data-act="eval-toggle">${ui.evalOpen ? 'Fermer' : '+ Évaluer'}</button></div>
    ${ui.evalOpen ? `<div class="card stack">
-     <div class="field"><label for="evZone">Équipement ou opération</label><input class="input" id="evZone" data-bind="ev.zone" value="${esc(ev.zone)}" placeholder="Ex. : Pompe P-204, changement de garniture"></div>
+     <div class="field"><label for="evZone">Équipement ou opération</label><input class="input" id="evZone" data-bind="ev.zone" value="${esc(ev.zone)}" placeholder="${esc(T.ph.zone)}"></div>
      ${S.equip.length ? `<div class="field"><label for="evEq">Équipement lié (facultatif)</label><select class="input" id="evEq" data-bind="ev.equip"><option value="">Aucun</option>${S.equip.map(e => `<option value="${esc(e.code)}" ${ev.equip === e.code ? 'selected' : ''}>${esc(e.nom)}</option>`).join('')}</select></div>` : ''}
      <div class="stack-s"><span class="label">Danger</span><div class="chips">${D.map(x => `<button class="chip" aria-pressed="${ev.danger === x.id}" data-act="ev" data-k="danger" data-v="${x.id}">${x.label}</button>`).join('')}</div></div>
      <div class="stack-s"><span class="label">Probabilité</span><div class="grid4">${PL.map((l, i) => `<button class="chip" aria-pressed="${ev.p === i + 1}" data-act="ev" data-k="p" data-v="${i + 1}">${l}</button>`).join('')}</div></div>
@@ -525,13 +645,13 @@ const VIEWS = {
 
  scanner() {
   if (ui.sheet) return equipSheet(ui.sheet);
-  return `<div class="stack-s"><h1>Scanner un équipement</h1><span class="small muted">Bacs, vannes, pompes, postes de chargement</span></div>
+  return `<div class="stack-s"><h1>Scanner un équipement</h1><span class="small muted">${esc(T.scanSub)}</span></div>
    <label class="drop" style="position:relative;min-height:220px;background:var(--fg);color:var(--bg);border:0">
     <span style="width:120px;height:120px;border:4px solid currentColor;border-radius:18px;display:grid;place-items:center">${svg('scan',48,1.8)}</span>
     <span>${ui.scanBusy ? 'Lecture du QR code…' : 'Photographier le QR code'}</span>
     <input type="file" accept="image/*" capture="environment" data-file="qr"></label>
    ${ui.scanMsg ? `<div class="note warn">${esc(ui.scanMsg)}</div>` : ''}
-   <div class="field"><label for="code">Ou saisir le code de l’équipement</label><div style="display:flex;gap:8px"><input class="input" id="code" data-bind="manualCode" value="${esc(ui.manualCode)}" placeholder="Ex. : B12" autocapitalize="characters"><button class="btn primary" data-act="code-open">Ouvrir</button></div></div>
+   <div class="field"><label for="code">Ou saisir le code de l’équipement</label><div style="display:flex;gap:8px"><input class="input" id="code" data-bind="manualCode" value="${esc(ui.manualCode)}" placeholder="Ex. : ${esc(T.ph.code)}" autocapitalize="characters"><button class="btn primary" data-act="code-open">Ouvrir</button></div></div>
    <div class="stack-s"><h2>Équipements du site</h2><div class="card flush list">${S.equip.length ? S.equip.map(e => `<button class="row" data-act="sheet" data-v="${esc(e.code)}"><span class="score lv-info" style="font-size:12px">${esc(e.code)}</span><span class="grow"><strong>${esc(e.nom)}</strong><span class="tiny muted">${esc(e.zone || '')}</span></span>${svg('chev',18)}</button>`).join('') : `<div class="empty">${S.dbState === 'loading' ? 'Chargement…' : 'Aucun équipement enregistré. Le service HSE les ajoute dans Réglages.'}</div>`}</div></div>`;
  },
 
@@ -542,14 +662,14 @@ const VIEWS = {
   const done = P.items.filter((_, i) => ck[i]).length, all = done === P.items.length;
   const act = S.permits.filter(p => p.status === 'actif');
   return `${backLink('#accueil', 'Check-list permis')}
-   <div class="seg" role="group" aria-label="Type de permis">${Object.keys(PERMITS).map(k => `<button aria-pressed="${ui.permitKind === k}" data-act="pk" data-v="${k}">${PERMITS[k].label}</button>`).join('')}</div>
+   <div class="seg" role="group" aria-label="Type de permis" style="grid-template-columns:repeat(${Math.min(Object.keys(PERMITS).length, 3)},minmax(0,1fr))">${Object.keys(PERMITS).map(k => `<button aria-pressed="${ui.permitKind === k}" data-act="pk" data-v="${k}">${PERMITS[k].label}</button>`).join('')}</div>
    <div class="field"><label for="pEq">Équipement</label><select class="input" id="pEq" data-bind="permitEquip"><option value="">Non précisé</option>${S.equip.map(e => `<option value="${esc(e.code)}" ${eqCode === e.code ? 'selected' : ''}>${esc(e.nom)}</option>`).join('')}</select></div>
    <div class="card stack-s"><div class="top"><strong>${P.title}</strong><span style="font-family:var(--display);font-weight:800;color:var(--accent)">${done} / ${P.items.length}</span></div><div class="bar"><i style="width:${Math.round(done / P.items.length * 100)}%;${all ? 'background:var(--ok)' : ''}"></i></div></div>
    <div class="stack-s">${P.items.map((it, i) => `<button class="check" role="checkbox" aria-checked="${!!ck[i]}" data-act="ck" data-v="${i}"><span class="box">${svg('check',16,3)}</span><span style="flex:1">${esc(it)}</span></button>`).join('')}</div>
    ${ui.permitMsg ? `<div class="note ok" role="status">${esc(ui.permitMsg)}</div>` : ''}
    <button class="btn block ${all ? 'ok' : ''}" data-act="permit-ok" ${all ? '' : 'disabled'}>${all ? 'Autoriser le démarrage' : 'Cochez tous les points (' + (P.items.length - done) + ' restant' + (P.items.length - done > 1 ? 's' : '') + ')'}</button>
    <span class="tiny muted">Aide à la vérification : ne remplace pas le permis signé selon les procédures du site.</span>
-   <div class="stack-s"><h2>Permis actifs</h2><div class="card flush list">${act.length ? act.map(p => `<div class="row"><span class="score lv-low">${svg('clip',18)}</span><span class="grow"><strong>${esc(PERMITS[p.kind] ? PERMITS[p.kind].title : p.kind)}${p.equipName ? ' · ' + esc(p.equipName) : ''}</strong><span class="tiny muted">${esc(dmy(p.at))} ${esc(hhmm(p.at))} · <span data-uid="${esc(p.by || '')}">…</span></span></span><button class="btn sm" data-act="permit-close" data-id="${esc(p.id)}">Clore</button></div>`).join('') : '<div class="empty">Aucun permis actif.</div>'}</div></div>`;
+   <div class="stack-s"><h2>Permis actifs</h2><div class="card flush list">${act.length ? act.map(p => `<div class="row"><span class="score lv-low">${svg('clip',18)}</span><span class="grow"><strong>${esc(PERMITS_ALL[p.kind] ? PERMITS_ALL[p.kind].title : p.kind)}${p.equipName ? ' · ' + esc(p.equipName) : ''}</strong><span class="tiny muted">${esc(dmy(p.at))} ${esc(hhmm(p.at))} · <span data-uid="${esc(p.by || '')}">…</span></span></span><button class="btn sm" data-act="permit-close" data-id="${esc(p.id)}">Clore</button></div>`).join('') : '<div class="empty">Aucun permis actif.</div>'}</div></div>`;
  },
 
  solutions() {
@@ -563,13 +683,16 @@ const VIEWS = {
  },
 
  urgences() {
-  return `<div class="stack-s"><h1>Urgences</h1><span class="small muted">Sur le site, appelez d’abord le poste de garde</span></div>
+  return `<div class="stack-s"><h1>Urgences</h1><span class="small muted">Sur le site, appelez d’abord ${esc(T.poste)}</span></div>
    ${numbersCard()}
-   <div class="card stack-s"><h2>Alerte POI : les réflexes</h2><ol>
+   ${T.mode === 'poi' ? `<div class="card stack-s"><h2>Alerte POI : les réflexes</h2><ol>
     <li>Mettre son installation en sécurité si possible</li><li>Regarder la manche à air, s’éloigner perpendiculairement au vent</li>
-    <li>Rejoindre ${esc(S.cfg.rassemblement || '[POINT DE RASSEMBLEMENT]')} ou se confiner selon la consigne</li><li>Se signaler au comptage, entreprises extérieures comprises</li></ol></div>
+    <li>Rejoindre ${esc(S.cfg.rassemblement || '[POINT DE RASSEMBLEMENT]')} ou se confiner selon la consigne</li><li>Se signaler au comptage, entreprises extérieures comprises</li></ol></div>`
+    : `<div class="card stack-s"><h2>Évacuation : les réflexes</h2><ol>
+    <li>Mettre son poste ou sa machine en sécurité si possible</li><li>Sortir par l’issue la plus proche, sans prendre l’ascenseur</li>
+    <li>Rejoindre ${esc(S.cfg.rassemblement || '[POINT DE RASSEMBLEMENT]')} sans revenir en arrière</li><li>Se signaler au responsable d’évacuation, visiteurs et entreprises extérieures compris</li></ol></div>`}
    <div class="card stack-s"><h2>Délais légaux</h2>
-    ${[['12 h','Inspection du travail en cas de décès'],['24 h','Agence d’intérim pour un intérimaire'],['48 h','Déclaration à la CPAM (hors dimanches et jours fériés)'],['Vite','DREAL pour un accident ou incident lié à l’installation']].map(([a, b]) => `<div style="display:flex;gap:12px;align-items:baseline"><strong style="flex:0 0 56px;font-family:var(--display);font-size:18px;color:var(--accent)">${a}</strong><span class="small">${b}</span></div>`).join('')}</div>`;
+    ${[['12 h','Inspection du travail en cas de décès'],['24 h','Agence d’intérim pour un intérimaire'],['48 h','Déclaration à la CPAM (hors dimanches et jours fériés)'],...(T.icpe === 'petro' ? [['Vite','DREAL pour un accident ou incident lié à l’installation']] : T.icpe === 'icpe' ? [['Vite','DREAL si le site est une installation classée (ICPE)']] : [])].map(([a, b]) => `<div style="display:flex;gap:12px;align-items:baseline"><strong style="flex:0 0 56px;font-family:var(--display);font-size:18px;color:var(--accent)">${a}</strong><span class="small">${b}</span></div>`).join('')}</div>`;
  },
 
  formation() {
@@ -595,8 +718,8 @@ const VIEWS = {
    <div class="card stack"><h2>J’arrête un travail</h2>
     <div class="note info small"><strong>D’abord :</strong> arrêtez l’activité et mettez la zone en sécurité. Danger grave et imminent ? Utilisez plutôt le <a href="#sos">SOS</a>.</div>
     <div class="stack-s"><span class="label">Pourquoi ?</span><div class="chips">${STOP_M.map(m => `<button class="chip" style="white-space:normal;text-align:left;line-height:1.25;padding-block:8px" aria-pressed="${d.motif === m}" data-act="stop-motif" data-v="${esc(m)}">${esc(m)}</button>`).join('')}</div></div>
-    <div class="field"><label for="stopLieu">Où ?</label><input class="input" id="stopLieu" data-bind="stop.lieu" value="${esc(d.lieu || (lastEquip ? lastEquip.nom : ''))}" placeholder="Ex. : Rack 3, unité de distillation"></div>
-    <div class="field"><label for="stopDesc">Le danger que je perçois</label><textarea class="input" id="stopDesc" data-bind="stop.desc" placeholder="Ex. : soudure prévue à 2 m d’un égout non obturé">${esc(d.desc)}</textarea><span class="tiny muted">Pour dicter, utilisez le micro du clavier.</span></div>
+    <div class="field"><label for="stopLieu">Où ?</label><input class="input" id="stopLieu" data-bind="stop.lieu" value="${esc(d.lieu || (lastEquip ? lastEquip.nom : ''))}" placeholder="${esc(T.ph.stopLieu)}"></div>
+    <div class="field"><label for="stopDesc">Le danger que je perçois</label><textarea class="input" id="stopDesc" data-bind="stop.desc" placeholder="${esc(T.ph.stopDesc)}">${esc(d.desc)}</textarea><span class="tiny muted">Pour dicter, utilisez le micro du clavier.</span></div>
     <button class="check" role="checkbox" aria-checked="${d.told}" data-act="stop-told"><span class="box">${svg('check',16,3)}</span><span style="flex:1">J’ai déjà prévenu mon superviseur et les personnes exposées</span></button>
     ${ui.stopErr ? `<div class="note err small">${esc(ui.stopErr)}</div>` : ''}
     <button class="btn block" style="background:#F2B705;border-color:#F2B705;color:#111A2B" data-act="stop-send" ${ui.stopBusy ? 'disabled' : ''}>${ui.stopBusy ? 'Enregistrement…' : 'Enregistrer l’arrêt'}</button></div>
@@ -606,27 +729,30 @@ const VIEWS = {
 
  reglages() {
   if (!S.canEdit) return `${backLink('#accueil', 'Réglages')}<div class="card stack-s"><strong>Réservé au service HSE</strong><span class="small muted">Les réglages du site et la liste des équipements sont modifiables par les personnes qui ont le rôle HSE dans TamisVigie.</span></div>${accountSection()}`;
-  const c = ui.cfgDraft || (ui.cfgDraft = { siteName: S.cfg.siteName || '', poste: S.cfg.poste || '', rassemblement: S.cfg.rassemblement || '' });
+  const c = ui.cfgDraft || (ui.cfgDraft = { siteName: S.cfg.siteName || '', poste: S.cfg.poste || '', rassemblement: S.cfg.rassemblement || '', sector: sectorId(), examples: S.cfg.examples !== false });
   const q = ui.eq;
   return `${backLink('#accueil', 'Réglages du site')}
    <div class="card stack"><h2>Informations du site</h2>
-    <div class="field"><label for="cName">Nom du site</label><input class="input" id="cName" data-bind="cfgDraft.siteName" value="${esc(c.siteName)}" placeholder="Ex. : Raffinerie de [VILLE]"></div>
-    <div class="field"><label for="cPoste">Numéro du poste de garde</label><input class="input" id="cPoste" data-bind="cfgDraft.poste" value="${esc(c.poste)}" inputmode="tel" placeholder="Ex. : 04 42 00 00 00 ou 2222"></div>
-    <div class="field"><label for="cRas">Point de rassemblement</label><input class="input" id="cRas" data-bind="cfgDraft.rassemblement" value="${esc(c.rassemblement)}" placeholder="Ex. : Parking nord, point R2"></div>
+    <div class="field"><label for="cSector">Secteur d’activité</label><select class="input" id="cSector" data-bind="cfgDraft.sector">${SECTOR_ORDER.map(k => `<option value="${k}" ${c.sector === k ? 'selected' : ''}>${esc(SECTORS[k].label)}</option>`).join('')}</select>
+     <span class="tiny muted">Adapte les dangers, les check-lists de permis, les consignes d’urgence et les exemples. S’applique à toute l’équipe.</span></div>
+    <button class="check" role="switch" aria-checked="${c.examples}" data-act="cfg-ex"><span class="box">${svg('check',16,3)}</span><span style="flex:1"><strong>Afficher les exemples du secteur</strong><br><span class="tiny muted">Équipements et risques de démonstration. Décochez quand vos vraies données sont saisies.</span></span></button>
+    <div class="field"><label for="cName">Nom du site</label><input class="input" id="cName" data-bind="cfgDraft.siteName" value="${esc(c.siteName)}" placeholder="${esc(T.ph.site)}"></div>
+    <div class="field"><label for="cPoste">Numéro d’urgence interne · ${esc(T.posteCap)}</label><input class="input" id="cPoste" data-bind="cfgDraft.poste" value="${esc(c.poste)}" inputmode="tel" placeholder="Ex. : 04 42 00 00 00 ou 2222"></div>
+    <div class="field"><label for="cRas">Point de rassemblement</label><input class="input" id="cRas" data-bind="cfgDraft.rassemblement" value="${esc(c.rassemblement)}" placeholder="${esc(T.ph.ras)}"></div>
     ${ui.cfgMsg ? `<div class="note ok small" role="status">${esc(ui.cfgMsg)}</div>` : ''}
     <button class="btn primary" data-act="cfg-save">Enregistrer</button></div>
    <div class="card stack"><h2>${q._edit ? 'Modifier l’équipement ' + esc(q.code) : 'Ajouter un équipement'}</h2>
-    <div class="grid2"><div class="field"><label for="eCode">Code</label><input class="input" id="eCode" data-bind="eq.code" value="${esc(q.code)}" placeholder="B12" ${q._edit ? 'readonly' : ''}></div><div class="field"><label for="eNom">Nom</label><input class="input" id="eNom" data-bind="eq.nom" value="${esc(q.nom)}" placeholder="Bac B12"></div></div>
-    <div class="grid2"><div class="field"><label for="eZone">Zone</label><input class="input" id="eZone" data-bind="eq.zone" value="${esc(q.zone)}" placeholder="Parc de stockage"></div><div class="field"><label for="eProd">Produit</label><input class="input" id="eProd" data-bind="eq.produit" value="${esc(q.produit)}" placeholder="Brut léger"></div></div>
-    <div class="field"><label for="eTags">Dangers signalés (séparés par des virgules)</label><input class="input" id="eTags" data-bind="eq.tags" value="${esc(q.tags)}" placeholder="Zone ATEX 1, H₂S possible, Espace confiné"></div>
+    <div class="grid2"><div class="field"><label for="eCode">Code</label><input class="input" id="eCode" data-bind="eq.code" value="${esc(q.code)}" placeholder="${esc(T.ph.code)}" ${q._edit ? 'readonly' : ''}></div><div class="field"><label for="eNom">Nom</label><input class="input" id="eNom" data-bind="eq.nom" value="${esc(q.nom)}" placeholder="${esc(T.ph.eqNom)}"></div></div>
+    <div class="grid2"><div class="field"><label for="eZone">Zone</label><input class="input" id="eZone" data-bind="eq.zone" value="${esc(q.zone)}" placeholder="${esc(T.ph.eqZone)}"></div><div class="field"><label for="eProd">Produit</label><input class="input" id="eProd" data-bind="eq.produit" value="${esc(q.produit)}" placeholder="${esc(T.ph.eqProd)}"></div></div>
+    <div class="field"><label for="eTags">Dangers signalés (séparés par des virgules)</label><input class="input" id="eTags" data-bind="eq.tags" value="${esc(q.tags)}" placeholder="${esc(T.ph.eqTags)}"></div>
     <div class="field"><label for="eCons">Consignes avant intervention (une par ligne)</label><textarea class="input" id="eCons" data-bind="eq.consignes">${esc(q.consignes)}</textarea></div>
-    <div class="field"><label for="ePerm">Permis requis</label><input class="input" id="ePerm" data-bind="eq.permis" value="${esc(q.permis)}" placeholder="Permis de pénétrer + bon de consignation"></div>
+    <div class="field"><label for="ePerm">Permis requis</label><input class="input" id="ePerm" data-bind="eq.permis" value="${esc(q.permis)}" placeholder="${esc(T.ph.eqPerm)}"></div>
     ${ui.eqMsg ? `<div class="note ${ui.eqMsg.startsWith('✓') ? 'ok' : 'err'} small" role="status">${esc(ui.eqMsg.replace('✓ ', ''))}</div>` : ''}
     <div class="chips"><button class="btn primary" data-act="eq-save">${q._edit ? 'Enregistrer' : 'Ajouter l’équipement'}</button>${q._edit ? '<button class="btn" data-act="eq-cancel">Annuler</button>' : ''}</div></div>
    <div class="stack-s"><h2>Équipements et étiquettes QR</h2><span class="small muted">Imprimez les étiquettes et collez-les sur les équipements. Scannées avec l’appareil photo du téléphone, elles ouvrent directement la fiche dans TamisVigie.</span>
     ${S.equip.length ? `<button class="btn primary" data-act="eq-print">Imprimer toutes les étiquettes (${S.equip.length})</button><span class="tiny muted">Planche A4, 3 étiquettes par ligne. Pour un PDF, choisissez « Enregistrer au format PDF » comme imprimante.</span>` : ''}
     ${S.equip.map(e => `<div class="card" style="display:flex;gap:12px;align-items:flex-start"><img class="qr" src="${qrUrl(e.code)}" alt="QR code de ${esc(e.nom)}"><div class="stack-s" style="flex:1;min-width:0"><strong>${esc(e.nom)} <span class="badge lv-info">${esc(e.code)}</span></strong><span class="tiny muted">${esc(e.zone || '')}${e.exemple ? ' · exemple' : ''}</span>
-     <div class="chips">${downloads ? `<button class="btn sm" data-act="eq-dl" data-v="${esc(e.code)}">Étiquette PNG</button>` : ''}<button class="btn sm" data-act="eq-edit" data-v="${esc(e.code)}">Modifier</button><button class="btn sm" data-act="eq-del" data-v="${esc(e.code)}" style="${ui.confirmDel === e.code ? 'background:var(--danger);color:var(--danger-on);border-color:var(--danger)' : ''}">${ui.confirmDel === e.code ? 'Confirmer la suppression' : 'Supprimer'}</button></div></div></div>`).join('') || '<div class="card empty">Aucun équipement.</div>'}</div>${accountSection()}`;
+     <div class="chips">${downloads ? `<button class="btn sm" data-act="eq-dl" data-v="${esc(e.code)}">Étiquette PNG</button>` : ''}${e.virtual ? '' : `<button class="btn sm" data-act="eq-edit" data-v="${esc(e.code)}">Modifier</button><button class="btn sm" data-act="eq-del" data-v="${esc(e.code)}" style="${ui.confirmDel === e.code ? 'background:var(--danger);color:var(--danger-on);border-color:var(--danger)' : ''}">${ui.confirmDel === e.code ? 'Confirmer la suppression' : 'Supprimer'}</button>`}</div></div></div>`).join('') || '<div class="card empty">Aucun équipement.</div>'}</div>${accountSection()}`;
  }
 };
 
@@ -659,7 +785,7 @@ function stopCard(s) {
    <div style="display:flex;gap:10px;align-items:flex-start"><span style="flex:0 0 auto">${stopSign(34)}</span><span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><strong class="small">${esc(s.motif || 'Arrêt de travail')}</strong><span class="tiny muted">${esc(s.lieu || 'Lieu non précisé')} · ${esc(dmy(s.at))} ${esc(hhmm(s.at))} · <span data-uid="${esc(s.by || '')}">…</span></span></span><span class="badge ${closed ? 'lv-done' : step >= 5 ? 'lv-low' : 'lv-high'}">${closed ? 'Clos' : step >= 5 ? 'Travail repris' : 'Arrêté'}</span></div>
    ${s.desc ? `<span class="small">${esc(s.desc)}</span>` : ''}
    <div class="tracker" aria-label="Étapes du droit d’arrêt">${STOP_S.map((l, k) => `<span class="${k < step ? 'done' : (k === step && !closed ? 'next' : '')}"><i>${k < step ? '✓' : k + 1}</i>${esc(l)}</span>`).join('')}</div>
-   ${!closed ? `<div class="field"><label for="sn-${esc(s.id)}" class="small">Étape ${step + 1} · ${esc(STOP_S[step])} : commentaire (facultatif)</label><input class="input" id="sn-${esc(s.id)}" data-stopnote="${esc(s.id)}" value="${esc(notes)}" placeholder="${step === 2 ? 'Ex. : cause identifiée, égout non obturé' : step === 3 ? 'Ex. : égout obturé, zone inspectée par le HSE' : step === 4 ? 'Ex. : situation sûre pour tous, reprise à 10 h' : 'Ex. : retour d’expérience partagé en causerie'}"></div>
+   ${!closed ? `<div class="field"><label for="sn-${esc(s.id)}" class="small">Étape ${step + 1} · ${esc(STOP_S[step])} : commentaire (facultatif)</label><input class="input" id="sn-${esc(s.id)}" data-stopnote="${esc(s.id)}" value="${esc(notes)}" placeholder="${step === 2 ? 'Ex. : cause identifiée, protection manquante' : step === 3 ? 'Ex. : protection remise en place, zone inspectée par le HSE' : step === 4 ? 'Ex. : situation sûre pour tous, reprise à 10 h' : 'Ex. : retour d’expérience partagé en causerie'}"></div>
     <button class="btn ${step === 4 ? 'ok' : 'primary'}" data-act="stop-next" data-id="${esc(s.id)}">Valider : ${esc(STOP_S[step])}</button>` : ''}
    ${(s.log || []).length ? `<button class="btn ghost sm" data-act="stop-log" data-id="${esc(s.id)}" aria-expanded="${showLog}">${showLog ? 'Masquer' : 'Voir'} l’historique (${s.log.length})</button>${showLog ? `<ol>${s.log.map(e => `<li class="small"><strong>${esc(STOP_S[e.step - 1] || '')}</strong> · ${esc(dmy(e.at))} ${esc(hhmm(e.at))} · <span data-uid="${esc(e.by || '')}">…</span>${e.note ? ' · ' + esc(e.note) : ''}</li>`).join('')}</ol>` : ''}` : ''}
   </div>`;
@@ -669,7 +795,7 @@ function riskRowSimple(r) { const v = r.p * r.g, L = lvl(v); return `<a class="r
 function riskCard(r) {
   const v = r.p * r.g, L = r.done ? {label:'Traité',cls:'lv-done',action:'Mesures en place, à réévaluer'} : lvl(v), d = DM[r.danger] || D[0], open = ui.openRisk === r.id;
   return `<div class="card flush"><button class="row" aria-expanded="${open}" data-act="risk-open" data-id="${esc(r.id)}"><span class="score ${L.cls}">${v}</span><span class="grow"><strong>${esc(r.zone)}</strong><span class="tiny muted">${esc(d.label)} · ${L.label}${r.exemple ? ' · exemple' : ''}</span></span><span style="transform:rotate(${open ? 90 : 0}deg);display:flex;color:var(--muted)">${svg('chev',18)}</span></button>
-   ${open ? `<div class="stack-s small" style="padding:0 16px 16px"><div class="sep"></div><span><strong>À faire :</strong> ${L.action}</span><span><strong>Solution prioritaire :</strong> ${esc(d.e[0])}</span><span><strong>Protection collective :</strong> ${esc(d.c[0])}</span><span><strong>Permis :</strong> ${esc(d.permis)}</span><span class="tiny muted">Évalué ${r.at ? esc(dmy(r.at)) : ''} par <span data-uid="${esc(r.by || '')}">…</span></span><div class="chips"><button class="btn sm" data-act="risk-done" data-id="${esc(r.id)}">${r.done ? 'Rouvrir' : 'Marquer traité'}</button><a class="btn sm" href="#solutions" data-act="sol-go" data-v="${esc(r.danger)}">Toutes les solutions</a></div></div>` : ''}</div>`;
+   ${open ? `<div class="stack-s small" style="padding:0 16px 16px"><div class="sep"></div><span><strong>À faire :</strong> ${L.action}</span><span><strong>Solution prioritaire :</strong> ${esc(d.e[0])}</span><span><strong>Protection collective :</strong> ${esc(d.c[0])}</span><span><strong>Permis :</strong> ${esc(d.permis)}</span><span class="tiny muted">Évalué ${r.at ? esc(dmy(r.at)) : ''} par <span data-uid="${esc(r.by || '')}">…</span></span><div class="chips">${r.virtual ? '<span class="tiny muted">Exemple de démonstration du secteur</span>' : `<button class="btn sm" data-act="risk-done" data-id="${esc(r.id)}">${r.done ? 'Rouvrir' : 'Marquer traité'}</button>`}<a class="btn sm" href="#solutions" data-act="sol-go" data-v="${esc(r.danger)}">Toutes les solutions</a></div></div>` : ''}</div>`;
 }
 function incRowSimple(i) { const d = DM[i.type] || D[0]; return `<a class="row" href="#evenements"><span class="score ${nivCls(i.niv)}" style="font-size:12px">${esc(NIV[i.niv] ? NIV[i.niv].slice(0, 3) : '')}</span><span class="grow"><strong>${esc(d.label)} · ${esc(NIV[i.niv] || '')}</strong><span class="tiny muted">${esc(i.lieu || 'Lieu non précisé')} · ${esc(ago(i.at))}</span></span>${i.photoId || i.photoDoc ? `<span class="tiny muted">${svg('cam',16)}</span>` : ''}</a>`; }
 function incCard(i) {
@@ -687,7 +813,11 @@ function incCard(i) {
 function steps(i) {
   const s = [];
   if (i.niv === 5) s.push('Informer l’inspection du travail dans les 12 heures suivant le décès');
-  if (i.ind) { s.push('Alerter la salle de contrôle, déclencher le POI si nécessaire'); s.push('Déclarer à l’inspection des installations classées (DREAL) dans les meilleurs délais'); }
+  if (i.ind) {
+    if (T.mode === 'poi') { s.push('Alerter la salle de contrôle, déclencher le POI si nécessaire'); s.push('Déclarer à l’inspection des installations classées (DREAL) dans les meilleurs délais'); }
+    else { s.push('Alerter les secours (18) et faire évacuer si nécessaire'); s.push(T.icpe === 'icpe' ? 'Si le site est une installation classée (ICPE) : déclarer à la DREAL dans les meilleurs délais' : 'En cas de pollution : prévenir les autorités (mairie, préfecture)'); }
+  }
+  if (sectorId() === 'btp' && i.niv >= 2) s.push('Informer le coordonnateur SPS et le maître d’ouvrage');
   if (i.niv === 1) s.push('Partager le presque-accident en causerie sécurité');
   else if (i.vic === 'int') { s.push('Informer l’agence d’intérim dans les 24 heures : elle déclare à la CPAM'); s.push('Informer le service prévention de la Carsat et l’inspection du travail'); }
   else if (i.vic === 'ee') { s.push('Prévenir l’employeur de la victime : il déclare à sa CPAM'); s.push('Revoir le plan de prévention avec l’entreprise extérieure'); }
@@ -706,7 +836,7 @@ function declResult(i) {
 }
 function numbersCard() {
   const poste = S.cfg.poste || (window.VIGIE_CONFIG || {}).posteGarde || '';
-  const rows = [[poste || '[NUMÉRO INTERNE]', 'Poste de garde du site', 'Toujours en premier', poste], ['18', 'Sapeurs-pompiers', 'Incendie, fuite, explosion', '18'], ['15', 'SAMU', 'Urgence médicale', '15'], ['112', 'Urgences européen', 'Depuis tout téléphone', '112'], ['114', 'Sourds et malentendants', 'SMS, visio, tchat', '114'], ['04 91 75 25 25', 'Centre antipoison', 'Marseille', '+33491752525']];
+  const rows = [[poste || '[NUMÉRO INTERNE]', T.posteCap, 'Toujours en premier', poste], ['18', 'Sapeurs-pompiers', 'Incendie, fuite, explosion', '18'], ['15', 'SAMU', 'Urgence médicale', '15'], ['112', 'Urgences européen', 'Depuis tout téléphone', '112'], ['114', 'Sourds et malentendants', 'SMS, visio, tchat', '114'], ['04 91 75 25 25', 'Centre antipoison', 'Marseille', '+33491752525']];
   return `<div class="card flush list">${rows.map(([n, t, s, tel]) => `<div class="numrow"><span class="grow" style="display:flex;flex-direction:column;gap:2px;min-width:0"><strong class="small">${esc(t)}</strong><span class="tiny muted">${esc(s)}</span></span><span class="n" style="${n.length > 6 ? 'font-size:16px' : ''}">${tel ? `<a href="tel:${esc(tel.replace(/\s/g, ''))}" style="color:inherit;text-decoration:none">${esc(n)}</a>` : esc(n)}</span><button class="btn sm" data-act="copy" data-v="${esc(n)}" aria-label="Copier ${esc(n)}">${ui.copied === n ? 'Copié' : 'Copier'}</button></div>`).join('')}</div>`;
 }
 function equipSheet(code) {
@@ -715,7 +845,7 @@ function equipSheet(code) {
   const rs = S.risks.filter(r => r.equip === e.code && !r.done).sort((a, b) => b.p * b.g - a.p * a.g);
   return `<div class="top" style="justify-content:flex-start"><button class="iconbtn" data-act="sheet-close" aria-label="Retour au scanner">${svg('back')}</button><div><h1 style="font-size:22px">${esc(e.nom)}</h1><span class="small muted">${esc(e.zone || '')}${e.produit ? ' · ' + esc(e.produit) : ''}</span></div></div>
    ${(e.tags || []).length ? `<div class="chips">${e.tags.map(t => `<span class="badge lv-high" style="font-size:13px;padding:5px 10px">${esc(t)}</span>`).join('')}</div>` : ''}
-   ${e.exemple ? '<span class="tiny muted">Fiche d’exemple : remplacez-la par la fiche réelle dans Réglages.</span>' : ''}
+   ${e.exemple ? '<span class="tiny muted">Fiche d’exemple (' + esc(T.label) + ') : ajoutez vos équipements réels dans Réglages.</span>' : ''}
    <div class="stack-s"><h2>Risques de cet équipement</h2><div class="card flush list">${rs.length ? rs.map(riskRowSimple).join('') : '<div class="empty">Aucun risque ouvert lié à cet équipement.</div>'}</div></div>
    ${(e.consignes || []).length ? `<div class="card stack-s"><h2>Avant toute intervention</h2><ul>${e.consignes.map(c => `<li>${esc(c)}</li>`).join('')}</ul></div>` : ''}
    ${e.permis ? `<div class="note info small"><strong>Permis requis :</strong> ${esc(e.permis)}</div>` : ''}
@@ -770,17 +900,17 @@ document.addEventListener('click', async e => {
     case 'decl-ind': persistDraft(); ui.decl.ind = !ui.decl.ind; return render(true);
     case 'photo-del': if (ui.photoUrl) URL.revokeObjectURL(ui.photoUrl); ui.photoFile = null; ui.photoUrl = null; return render(true);
     case 'decl-send': persistDraft(); return sendDecl();
-    case 'decl-new': ui.declDone = null; ui.decl = { type: 'atex', niv: 1, vic: 'aucune', ind: false, lieu: '', desc: '' }; ui.aiMsg = ''; return render(true);
+    case 'decl-new': ui.declDone = null; ui.decl = { type: D[0].id, niv: 1, vic: 'aucune', ind: false, lieu: '', desc: '' }; ui.aiMsg = ''; return render(true);
     case 'ai-fill': persistDraft(); return aiFill();
     case 'inc-filter': ui.incFilter = v; return render(true);
     case 'inc-open': ui.openInc = ui.openInc === id ? null : id; return render(true);
     case 'inc-status': return guard(async () => { need(); await db.doc('incidents/' + id).update({ status: v, statusBy: S.me.id, statusAt: new Date().toISOString() }); });
     case 'risk-filter': ui.riskFilter = v; return render(true);
     case 'risk-open': ui.openRisk = ui.openRisk === id ? null : id; return render(true);
-    case 'risk-done': { const r = S.risks.find(x => x.id === id); return guard(async () => { need(); await db.doc('risks/' + id).update({ done: !(r && r.done), doneBy: S.me.id, doneAt: new Date().toISOString() }, { expect: { done: !!(r && r.done) } }); }); }
+    case 'risk-done': { const r = S.risks.find(x => x.id === id); if (r && r.virtual) return; return guard(async () => { need(); await db.doc('risks/' + id).update({ done: !(r && r.done), doneBy: S.me.id, doneAt: new Date().toISOString() }, { expect: { done: !!(r && r.done) } }); }); }
     case 'eval-toggle': ui.evalOpen = !ui.evalOpen; return render(true);
     case 'ev': ui.ev[el.dataset.k] = el.dataset.k === 'danger' ? v : +v; return render(true);
-    case 'eval-add': { const z = ($('#evZone') || {}).value || ui.ev.zone; return guard(async () => { need(); await db.collection('risks').add({ zone: z.trim() || 'Opération non précisée', danger: ui.ev.danger, p: ui.ev.p, g: ui.ev.g, equip: ui.ev.equip || null, done: false, by: S.me.id, at: new Date().toISOString() }); ui.ev = { zone: '', danger: 'atex', p: 2, g: 2, equip: '' }; ui.evalOpen = false; ui.riskFilter = 'all'; render(true); }); }
+    case 'eval-add': { const z = ($('#evZone') || {}).value || ui.ev.zone; return guard(async () => { need(); await db.collection('risks').add({ zone: z.trim() || 'Opération non précisée', danger: ui.ev.danger, p: ui.ev.p, g: ui.ev.g, equip: ui.ev.equip || null, done: false, by: S.me.id, at: new Date().toISOString() }); ui.ev = { zone: '', danger: D[0].id, p: 2, g: 2, equip: '' }; ui.evalOpen = false; ui.riskFilter = 'all'; render(true); }); }
     case 'sol': ui.sol = v; return render(true);
     case 'sol-go': ui.sol = v; return;
     case 'code-open': { const c = (($('#code') || {}).value || '').trim().toUpperCase(); ui.manualCode = c; return openEquip(c); }
@@ -796,10 +926,11 @@ document.addEventListener('click', async e => {
     }
     case 'permit-close': return guard(async () => { need(); await db.doc('permits/' + id).update({ status: 'clos', closedBy: S.me.id, closedAt: new Date().toISOString() }); });
     case 'copy': { try { await navigator.clipboard.writeText(v); ui.copied = v; } catch { ui.copied = ''; } render(true); setTimeout(() => { ui.copied = ''; render(); }, 1600); return; }
-    case 'cfg-save': { readCfg(); return guard(async () => { need(); await db.doc('config/site').set({ siteName: ui.cfgDraft.siteName.trim(), poste: ui.cfgDraft.poste.trim(), rassemblement: ui.cfgDraft.rassemblement.trim() }); ui.cfgMsg = 'Réglages enregistrés pour toute l’équipe.'; render(true); }, m => ui.cfgMsg = m); }
+    case 'cfg-ex': { readCfg(); ui.cfgDraft.examples = !ui.cfgDraft.examples; return render(true); }
+    case 'cfg-save': { readCfg(); return guard(async () => { need(); await db.doc('config/site').set(Object.assign({}, S.cfg, { siteName: ui.cfgDraft.siteName.trim(), poste: ui.cfgDraft.poste.trim(), rassemblement: ui.cfgDraft.rassemblement.trim(), sector: SECTORS[ui.cfgDraft.sector] ? ui.cfgDraft.sector : DEFAULT_SECTOR, examples: ui.cfgDraft.examples !== false })); ui.cfgMsg = 'Réglages enregistrés pour toute l’équipe.'; render(true); }, m => ui.cfgMsg = m); }
     case 'eq-save': return saveEquip();
     case 'eq-cancel': ui.eq = { code: '', nom: '', zone: '', produit: '', tags: '', consignes: '', permis: '' }; ui.eqMsg = ''; return render(true);
-    case 'eq-edit': { const q = S.equip.find(x => x.code === v); if (q) ui.eq = { _edit: true, code: q.code, nom: q.nom || '', zone: q.zone || '', produit: q.produit || '', tags: (q.tags || []).join(', '), consignes: (q.consignes || []).join('\n'), permis: q.permis || '' }; ui.eqMsg = ''; render(true); window.scrollTo(0, 0); return; }
+    case 'eq-edit': { const q = S.equip.find(x => x.code === v && !x.virtual); if (q) ui.eq = { _edit: true, code: q.code, nom: q.nom || '', zone: q.zone || '', produit: q.produit || '', tags: (q.tags || []).join(', '), consignes: (q.consignes || []).join('\n'), permis: q.permis || '' }; ui.eqMsg = ''; render(true); window.scrollTo(0, 0); return; }
     case 'eq-del': if (ui.confirmDel !== v) { ui.confirmDel = v; return render(true); } ui.confirmDel = null; return guard(async () => { need(); await db.doc('equip/' + v).delete(); });
     case 'eq-dl': return downloadLabel(v);
     case 'eq-print': return printLabels();
@@ -850,7 +981,7 @@ document.addEventListener('click', async e => {
     case 'install': if (deferredPrompt) { deferredPrompt.prompt(); try { await deferredPrompt.userChoice; } catch {} deferredPrompt = null; render(true); } return;
   }
 });
-function readCfg() { ['cName:siteName', 'cPoste:poste', 'cRas:rassemblement'].forEach(p => { const [i, k] = p.split(':'); const el = $('#' + i); if (el) ui.cfgDraft[k] = el.value; }); }
+function readCfg() { ['cSector:sector', 'cName:siteName', 'cPoste:poste', 'cRas:rassemblement'].forEach(p => { const [i, k] = p.split(':'); const el = $('#' + i); if (el) ui.cfgDraft[k] = el.value; }); }
 
 /* SOS : maintien 1,5 s */
 function holdStart(ev) { const b = ev.target.closest && ev.target.closest('#holdBtn'); if (!b || holdT) return; ev.preventDefault(); b.classList.add('holding'); holdT = setTimeout(() => { holdT = null; b.classList.remove('holding'); sendSos(); }, 1500); }
@@ -870,7 +1001,7 @@ async function sendSos() {
     const ref = await db.collection('sos').add({ type: ui.sosType, lieu, equip: lastEquip ? lastEquip.code : null, equipName: lastEquip ? lastEquip.nom : null, status: 'active', by: S.me.id, at: new Date().toISOString() });
     ui.mySos = ref.id; ui.sosLieu = '';
     try { navigator.vibrate && navigator.vibrate([200, 100, 200]); } catch {}
-  } catch (e) { ui.sosErr = 'L’alerte n’a pas pu être envoyée. Appelez le poste de garde : ' + (S.cfg.poste || 'numéro interne') + '.'; }
+  } catch (e) { ui.sosErr = 'L’alerte n’a pas pu être envoyée. Appelez ' + T.poste + ' : ' + (S.cfg.poste || 'numéro interne') + '.'; }
   render(true);
 }
 
@@ -915,7 +1046,7 @@ async function aiFill() {
   ui.decl.desc = desc;
   if (!desc && !ui.photoFile) { ui.aiMsg = 'Décrivez d’abord l’événement (ou dictez-le), ou ajoutez une photo.'; return render(true); }
   ui.aiBusy = true; ui.aiMsg = ''; render(true);
-  const prompt = `Tu aides un opérateur d'un site pétrochimique classé Seveso à remplir une déclaration d'événement. À partir de la description${ui.photoFile ? ' et de la photo jointe' : ''}, réponds uniquement avec un objet JSON :
+  const prompt = `Tu aides une personne qui travaille sur ${T.ai} à remplir une déclaration d'événement. À partir de la description${ui.photoFile ? ' et de la photo jointe' : ''}, réponds uniquement avec un objet JSON :
 {"type": un de ${JSON.stringify(D.map(x => x.id))}, "niv": 1 à 5 (1 presque-accident, 2 accident sans arrêt, 3 avec arrêt, 4 grave, 5 mortel), "vic": un de ["aucune","sal","int","ee"], "ind": true si fuite, feu ou rejet dans l'environnement, "lieu": lieu mentionné ou "", "resume": une phrase factuelle en français}
 Types : ${D.map(x => x.id + ' = ' + x.label).join(' ; ')}.
 Description : """${desc.slice(0, 3000)}"""`;
@@ -1007,20 +1138,8 @@ function makeLocalDB() {
   const load = () => { try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } };
   const seed = () => ({
     config: {},
-    equip: {
-      B12: { code:'B12', nom:'Bac B12', zone:'Parc de stockage', produit:'Brut léger', tags:['Zone ATEX 1','H₂S possible','Espace confiné'], consignes:['Permis de pénétrer + bon de consignation','Isolement par joints pleins sur toutes les lignes','Mesure d’atmosphère en continu (O₂, explosivité, H₂S)','Surveillant extérieur et trépied de sauvetage en place'], permis:'Permis de pénétrer + bon de consignation', exemple:true },
-      P204: { code:'P204', nom:'Pompe P-204', zone:'Unité de distillation', produit:'Naphta', tags:['Zone ATEX 2','Pression / vapeur'], consignes:['Consigner la pompe et ses vannes d’isolement','Purger et décompresser avant ouverture','Explosimétrie si travail par point chaud'], permis:'Bon de consignation + permis de travail', exemple:true },
-      CH03: { code:'CH03', nom:'Poste de chargement 3', zone:'Expéditions', produit:'Gazole', tags:['Citernes','Zone ATEX 1'], consignes:['Protocole de sécurité signé par le transporteur','Mise à la terre de la citerne avant chargement'], permis:'Protocole de sécurité chargement / déchargement', exemple:true }
-    },
-    risks: {
-      ex1:{ zone:'Bac B12 – nettoyage intérieur', danger:'confine', p:3, g:4, equip:'B12', done:false, exemple:true, at:'2026-10-29T12:00:00Z' },
-      ex2:{ zone:'Grand arrêt – coactivité de plusieurs entreprises', danger:'coact', p:3, g:3, equip:null, done:false, exemple:true, at:'2026-10-29T12:00:00Z' },
-      ex3:{ zone:'Pompe P-204 – soudure sur ligne', danger:'atex', p:2, g:4, equip:'P204', done:false, exemple:true, at:'2026-10-29T12:00:00Z' },
-      ex4:{ zone:'Désulfuration – échantillonnage', danger:'h2s', p:2, g:4, equip:null, done:false, exemple:true, at:'2026-10-29T12:00:00Z' },
-      ex5:{ zone:'Poste de chargement 3 – citernes', danger:'citerne', p:2, g:3, equip:'CH03', done:false, exemple:true, at:'2026-10-29T12:00:00Z' },
-      ex6:{ zone:'Travaux extérieurs en été', danger:'chaleur', p:3, g:2, equip:null, done:false, exemple:true, at:'2026-10-29T12:00:00Z' },
-      ex7:{ zone:'Bac B12 – accès au toit', danger:'hauteur', p:2, g:3, equip:'B12', done:false, exemple:true, at:'2026-10-29T12:00:00Z' }
-    },
+    equip: {},
+    risks: {},
     incidents: {}, sos: {}, permits: {}, photos: {}
   });
   let data = load() || seed();
@@ -1148,7 +1267,7 @@ function makeSupaUser(client) {
 /* Alerte quand un collègue déclenche un SOS */
 let seenSos = null;
 function notifySos(x) {
-  const t = SOS_T.find(k => k.id === x.type) || SOS_T[4];
+  const t = sosT(x.type);
   try { navigator.vibrate && navigator.vibrate([400, 150, 400, 150, 400]); } catch {}
   try { const ac = new (window.AudioContext || window.webkitAudioContext)(); const o = ac.createOscillator(), g = ac.createGain(); o.type = 'square'; o.frequency.value = 880; o.connect(g); g.connect(ac.destination); g.gain.value = 0.08; o.start(); setTimeout(() => { o.stop(); ac.close(); }, 900); } catch {}
   if ('Notification' in window && Notification.permission === 'granted' && navigator.serviceWorker) {
@@ -1196,9 +1315,10 @@ function pushCard() {
 let started = false;
 function startApp() {
   if (started) return; started = true;
+  applySector(); mergeData();
   const docs = s => s.docs.map(x => Object.assign({ id: x.id }, x.data()));
-  db.doc('config/site').onSnapshot(s => { S.cfg = s.exists ? s.data() : {}; render(); });
-  db.collection('risks').onSnapshot(s => { S.risks = docs(s); render(); });
+  db.doc('config/site').onSnapshot(s => { S.cfg = s.exists ? s.data() : {}; applySector(); mergeData(); render(); });
+  db.collection('risks').onSnapshot(s => { S.risksDb = docs(s); mergeData(); render(); });
   db.collection('incidents').orderBy('at', 'desc').limit(200).onSnapshot(s => { S.incidents = docs(s); render(); });
   db.collection('sos').orderBy('at', 'desc').limit(30).onSnapshot(s => {
     S.sos = docs(s);
@@ -1210,7 +1330,7 @@ function startApp() {
   db.collection('permits').orderBy('at', 'desc').limit(100).onSnapshot(s => { S.permits = docs(s); render(); });
   db.collection('stops').orderBy('at', 'desc').limit(100).onSnapshot(s => { S.stops = docs(s); render(); });
   db.collection('formation').onSnapshot(s => { S.formation = docs(s); render(); });
-  db.collection('equip').onSnapshot(s => { S.equip = docs(s).sort((a, b) => String(a.code).localeCompare(String(b.code))); if (pendingEq) return takePendingEq(); render(); });
+  db.collection('equip').onSnapshot(s => { S.equipDb = docs(s); mergeData(); if (pendingEq) return takePendingEq(); render(); });
   render(true);
 }
 
