@@ -1,0 +1,30 @@
+Copyright (c) 2026 Moise Mayend – Tamis AI Solutions. Tous droits réservés.
+
+TamisVigie (code source, interface, textes, contenus de formation, images et
+documentation) est une œuvre protégée par le droit d'auteur.
+
+La consultation de ce dépôt public est autorisée. Toute autre utilisation est
+interdite sans l'accord écrit préalable de Moise Mayend / Tamis AI Solutions,
+notamment : copie, reproduction, modification, adaptation, distribution,
+publication, hébergement, revente, utilisation commerciale ou création d'une
+application dérivée, en tout ou en partie.
+
+Pour toute demande de licence, de démonstration ou de partenariat :
+moise@thetamisaiconsulting.com – https://thetamisaiconsulting.com
+
+---
+
+Copyright (c) 2026 Moise Mayend – Tamis AI Solutions. All rights reserved.
+
+TamisVigie (source code, interface, text, training content, images and
+documentation) is protected by copyright.
+
+You may view this public repository. Any other use is prohibited without the
+prior written consent of Moise Mayend / Tamis AI Solutions, including copying,
+reproducing, modifying, adapting, distributing, publishing, hosting, reselling,
+commercial use or creating a derivative application, in whole or in part.
+
+For licensing, demos or partnerships: moise@thetamisaiconsulting.com
+
+Third-party libraries in the vendor/ folder (Supabase JS, jsQR, qrcode) remain
+under their own licenses.

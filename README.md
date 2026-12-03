@@ -12,3 +12,7 @@ formation « Droit d'arrêt de travail » avec quiz, registre des risques.
 TamisVigie est une application de Tamis AI. « Tamiser les risques avant l’accident. »
 
 Dernière publication : 2026-11-03
+
+## Licence
+
+© 2026 Moise Mayend – Tamis AI Solutions. Tous droits réservés. Le code est consultable, mais toute copie, réutilisation ou utilisation commerciale est interdite sans accord écrit. Voir [LICENSE](LICENSE).
