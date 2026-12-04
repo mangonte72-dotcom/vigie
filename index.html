@@ -437,7 +437,7 @@ const ui = {
  sol:'atex',
  slide:0, notesOpen:false, present:false, quiz:{}, quizResult:null, quizErr:'',
  stop:{motif:'', lieu:'', desc:'', told:false}, stopErr:'', stopMsg:'', stopBusy:false, stopNotes:{}, stopLog:null,
- cfgDraft:null, cfgMsg:'', eq:{code:'',nom:'',zone:'',produit:'',tags:'',consignes:'',permis:''}, eqMsg:'', confirmDel:null, copied:''
+ cfgDraft:null, cfgMsg:'', waMsg:'', waOk:false, waBusy:false, eq:{code:'',nom:'',zone:'',produit:'',tags:'',consignes:'',permis:''}, eqMsg:'', confirmDel:null, copied:''
 };
 let lastEquip = lsGet('vigie.lastEquip');
 /* Liens d’étiquette : le QR code contient l’adresse de TamisVigie suivie de #eq=CODE.
@@ -729,7 +729,7 @@ const VIEWS = {
 
  reglages() {
   if (!S.canEdit) return `${backLink('#accueil', 'Réglages')}<div class="card stack-s"><strong>Réservé au service HSE</strong><span class="small muted">Les réglages du site et la liste des équipements sont modifiables par les personnes qui ont le rôle HSE dans TamisVigie.</span></div>${accountSection()}`;
-  const c = ui.cfgDraft || (ui.cfgDraft = { siteName: S.cfg.siteName || '', poste: S.cfg.poste || '', rassemblement: S.cfg.rassemblement || '', sector: sectorId(), examples: S.cfg.examples !== false });
+  const c = ui.cfgDraft || (ui.cfgDraft = { siteName: S.cfg.siteName || '', poste: S.cfg.poste || '', rassemblement: S.cfg.rassemblement || '', sector: sectorId(), examples: S.cfg.examples !== false, waNumbers: (Array.isArray(S.cfg.waNumbers) ? S.cfg.waNumbers : []).join(', '), waIncidents: S.cfg.waIncidents !== false });
   const q = ui.eq;
   return `${backLink('#accueil', 'Réglages du site')}
    <div class="card stack"><h2>Informations du site</h2>
@@ -741,6 +741,11 @@ const VIEWS = {
     <div class="field"><label for="cRas">Point de rassemblement</label><input class="input" id="cRas" data-bind="cfgDraft.rassemblement" value="${esc(c.rassemblement)}" placeholder="${esc(T.ph.ras)}"></div>
     ${ui.cfgMsg ? `<div class="note ok small" role="status">${esc(ui.cfgMsg)}</div>` : ''}
     <button class="btn primary" data-act="cfg-save">Enregistrer</button></div>
+   ${SUPA ? `<div class="card stack"><h2>Alertes WhatsApp</h2><span class="small muted">Chaque SOS (déclenché, pris en charge, clôturé) est aussi envoyé sur WhatsApp à ces numéros, depuis le numéro TamisVigie connecté à Kapso.</span>
+    <div class="field"><label for="cWa">Numéros WhatsApp à prévenir</label><textarea class="input" id="cWa" data-bind="cfgDraft.waNumbers" inputmode="tel" rows="2" placeholder="Ex. : 06 12 34 56 78, +33 7 00 00 00 00">${esc(c.waNumbers)}</textarea><span class="tiny muted">Séparez les numéros par des virgules. Numéros français ou au format international (+…).</span></div>
+    <button class="check" role="switch" aria-checked="${c.waIncidents}" data-act="cfg-wainc"><span class="box">${svg('check',16,3)}</span><span style="flex:1"><strong>Envoyer aussi les nouvelles déclarations</strong><br><span class="tiny muted">Presque-accidents, accidents et situations dangereuses déclarés dans TamisVigie.</span></span></button>
+    ${ui.waMsg ? `<div class="note ${ui.waOk ? 'ok' : 'err'} small" role="status">${esc(ui.waMsg)}</div>` : ''}
+    <div class="grid2"><button class="btn primary" data-act="cfg-save">Enregistrer</button><button class="btn" data-act="wa-test" ${ui.waBusy ? 'disabled' : ''}>${ui.waBusy ? 'Envoi…' : 'Message d’essai'}</button></div></div>` : ''}
    <div class="card stack"><h2>${q._edit ? 'Modifier l’équipement ' + esc(q.code) : 'Ajouter un équipement'}</h2>
     <div class="grid2"><div class="field"><label for="eCode">Code</label><input class="input" id="eCode" data-bind="eq.code" value="${esc(q.code)}" placeholder="${esc(T.ph.code)}" ${q._edit ? 'readonly' : ''}></div><div class="field"><label for="eNom">Nom</label><input class="input" id="eNom" data-bind="eq.nom" value="${esc(q.nom)}" placeholder="${esc(T.ph.eqNom)}"></div></div>
     <div class="grid2"><div class="field"><label for="eZone">Zone</label><input class="input" id="eZone" data-bind="eq.zone" value="${esc(q.zone)}" placeholder="${esc(T.ph.eqZone)}"></div><div class="field"><label for="eProd">Produit</label><input class="input" id="eProd" data-bind="eq.produit" value="${esc(q.produit)}" placeholder="${esc(T.ph.eqProd)}"></div></div>
@@ -927,7 +932,15 @@ document.addEventListener('click', async e => {
     case 'permit-close': return guard(async () => { need(); await db.doc('permits/' + id).update({ status: 'clos', closedBy: S.me.id, closedAt: new Date().toISOString() }); });
     case 'copy': { try { await navigator.clipboard.writeText(v); ui.copied = v; } catch { ui.copied = ''; } render(true); setTimeout(() => { ui.copied = ''; render(); }, 1600); return; }
     case 'cfg-ex': { readCfg(); ui.cfgDraft.examples = !ui.cfgDraft.examples; return render(true); }
-    case 'cfg-save': { readCfg(); return guard(async () => { need(); await db.doc('config/site').set(Object.assign({}, S.cfg, { siteName: ui.cfgDraft.siteName.trim(), poste: ui.cfgDraft.poste.trim(), rassemblement: ui.cfgDraft.rassemblement.trim(), sector: SECTORS[ui.cfgDraft.sector] ? ui.cfgDraft.sector : DEFAULT_SECTOR, examples: ui.cfgDraft.examples !== false })); ui.cfgMsg = 'Réglages enregistrés pour toute l’équipe.'; render(true); }, m => ui.cfgMsg = m); }
+    case 'cfg-wainc': { readCfg(); ui.cfgDraft.waIncidents = !ui.cfgDraft.waIncidents; return render(true); }
+    case 'wa-test': { readCfg(); if (!sb) return; ui.waBusy = true; ui.waMsg = ''; render(true);
+      return (async () => { let ok = false, msg;
+        try { const { data, error } = await sb.functions.invoke('sos-push', { body: { kind: 'wa-test' } });
+          if (error) throw error; ok = !!(data && data.ok);
+          msg = ok ? `Message d’essai envoyé sur WhatsApp (${data.wa}/${data.targets}).` : (data && (data.reason || (data.waErrors || [])[0])) || 'Envoi impossible.';
+        } catch (e) { msg = 'Envoi impossible : ' + ((e && e.message) || 'erreur réseau'); }
+        ui.waBusy = false; ui.waOk = ok; ui.waMsg = msg + (ok ? '' : ' Pensez à enregistrer les numéros avant l’essai.'); render(true); })(); }
+    case 'cfg-save': { readCfg(); return guard(async () => { need(); await db.doc('config/site').set(Object.assign({}, S.cfg, { siteName: ui.cfgDraft.siteName.trim(), poste: ui.cfgDraft.poste.trim(), rassemblement: ui.cfgDraft.rassemblement.trim(), sector: SECTORS[ui.cfgDraft.sector] ? ui.cfgDraft.sector : DEFAULT_SECTOR, examples: ui.cfgDraft.examples !== false, waNumbers: String(ui.cfgDraft.waNumbers || '').split(/[,;\n]/).map(x => x.trim()).filter(Boolean), waIncidents: ui.cfgDraft.waIncidents !== false })); ui.cfgMsg = 'Réglages enregistrés pour toute l’équipe.'; render(true); }, m => ui.cfgMsg = m); }
     case 'eq-save': return saveEquip();
     case 'eq-cancel': ui.eq = { code: '', nom: '', zone: '', produit: '', tags: '', consignes: '', permis: '' }; ui.eqMsg = ''; return render(true);
     case 'eq-edit': { const q = S.equip.find(x => x.code === v && !x.virtual); if (q) ui.eq = { _edit: true, code: q.code, nom: q.nom || '', zone: q.zone || '', produit: q.produit || '', tags: (q.tags || []).join(', '), consignes: (q.consignes || []).join('\n'), permis: q.permis || '' }; ui.eqMsg = ''; render(true); window.scrollTo(0, 0); return; }
@@ -981,7 +994,7 @@ document.addEventListener('click', async e => {
     case 'install': if (deferredPrompt) { deferredPrompt.prompt(); try { await deferredPrompt.userChoice; } catch {} deferredPrompt = null; render(true); } return;
   }
 });
-function readCfg() { ['cSector:sector', 'cName:siteName', 'cPoste:poste', 'cRas:rassemblement'].forEach(p => { const [i, k] = p.split(':'); const el = $('#' + i); if (el) ui.cfgDraft[k] = el.value; }); }
+function readCfg() { ['cSector:sector', 'cName:siteName', 'cPoste:poste', 'cRas:rassemblement', 'cWa:waNumbers'].forEach(p => { const [i, k] = p.split(':'); const el = $('#' + i); if (el) ui.cfgDraft[k] = el.value; }); }
 
 /* SOS : maintien 1,5 s */
 function holdStart(ev) { const b = ev.target.closest && ev.target.closest('#holdBtn'); if (!b || holdT) return; ev.preventDefault(); b.classList.add('holding'); holdT = setTimeout(() => { holdT = null; b.classList.remove('holding'); sendSos(); }, 1500); }

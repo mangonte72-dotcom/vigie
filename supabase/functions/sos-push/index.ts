@@ -1,4 +1,4 @@
-// Vigie – notifications sur les téléphones (Web Push), même application fermée.
+// Vigie – notifications sur les téléphones (Web Push), même application fermée, et sur WhatsApp (Kapso).
 // Appelée par la base :
 //   - déclencheur sos_push : à chaque SOS créé, pris en charge ou clôturé → tous les comptes actifs ;
 //   - déclencheur incident_push : à chaque nouvelle déclaration d'événement → les comptes HSE.
@@ -15,8 +15,89 @@ const INC_TYPES: Record<string, string> = {
 };
 const NIV: Record<string, string> = { '1': 'Presque-accident', '2': 'Accident sans arrêt', '3': 'Accident avec arrêt', '4': 'Accident grave', '5': 'Accident mortel' };
 
+// ---- WhatsApp via Kapso -------------------------------------------------
+// Secrets à créer dans Supabase > Edge Functions > Secrets :
+//   KAPSO_API_KEY          clé API du projet Kapso (Integrations > API keys)
+//   KAPSO_PHONE_NUMBER_ID  identifiant du numéro WhatsApp connecté dans Kapso
+//   KAPSO_TEMPLATE         (facultatif) modèle approuvé par Meta, par défaut « tamisvigie_alerte »
+//   KAPSO_TEMPLATE_LANG    (facultatif) langue du modèle, par défaut « fr »
+// Destinataires : Réglages du site > Alertes WhatsApp (numéros enregistrés dans config/site).
+const KAPSO_KEY = Deno.env.get('KAPSO_API_KEY') || '';
+const KAPSO_PHONE = Deno.env.get('KAPSO_PHONE_NUMBER_ID') || '';
+const KAPSO_TEMPLATE = Deno.env.get('KAPSO_TEMPLATE') || 'tamisvigie_alerte';
+const KAPSO_LANG = Deno.env.get('KAPSO_TEMPLATE_LANG') || 'fr';
+const KAPSO_URL = 'https://api.kapso.ai/meta/whatsapp/v24.0';
+
+// « 06 12 34 56 78 » ou « +33 6 12… » → « 33612345678 »
+function waNumber(raw: string): string {
+  let d = String(raw || '').replace(/\D/g, '');
+  if (d.startsWith('00')) d = d.slice(2);
+  if (d.length === 10 && d.startsWith('0')) d = '33' + d.slice(1);
+  return d.length >= 8 && d.length <= 15 ? d : '';
+}
+// Meta refuse les retours à la ligne, tabulations et longues suites d'espaces dans les variables.
+const waParam = (t: string) => String(t || '').replace(/[\n\r\t]+/g, ' · ').replace(/ {2,}/g, ' ').trim().replace(/[.\s]+$/, '').slice(0, 900) || '-';
+
+async function waSend(to: string, alerte: string, detail: string) {
+  const r = await fetch(`${KAPSO_URL}/${KAPSO_PHONE}/messages`, {
+    method: 'POST',
+    headers: { 'X-API-Key': KAPSO_KEY, 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      messaging_product: 'whatsapp', to, type: 'template',
+      template: {
+        name: KAPSO_TEMPLATE, language: { code: KAPSO_LANG },
+        components: [{ type: 'body', parameters: [
+          { type: 'text', parameter_name: 'alerte', text: waParam(alerte) },
+          { type: 'text', parameter_name: 'detail', text: waParam(detail) }
+        ] }]
+      }
+    })
+  });
+  if (!r.ok) throw new Error(`Kapso ${r.status} : ${(await r.text()).slice(0, 300)}`);
+}
+
+async function waRecipients(): Promise<{ numbers: string[]; incidents: boolean }> {
+  const { data } = await sb.from('docs').select('data').eq('collection', 'config').eq('id', 'site').maybeSingle();
+  const c = data?.data || {};
+  const list: string[] = Array.isArray(c.waNumbers) ? c.waNumbers : String(c.waNumbers || '').split(/[,;\n]/);
+  return { numbers: [...new Set(list.map(waNumber).filter(Boolean))], incidents: c.waIncidents !== false };
+}
+
+async function waBroadcast(numbers: string[], alerte: string, detail: string) {
+  if (!KAPSO_KEY || !KAPSO_PHONE || !numbers.length) return { wa: 0, waErrors: [] as string[], waReady: !!(KAPSO_KEY && KAPSO_PHONE) };
+  const errors: string[] = []; let sent = 0;
+  await Promise.all(numbers.map(async n => {
+    try { await waSend(n, alerte, detail); sent++; } catch (e) { errors.push(`${n} : ${(e as Error).message}`); }
+  }));
+  if (errors.length) console.error('WhatsApp', errors);
+  return { wa: sent, waErrors: errors, waReady: true };
+}
+
+const CORS = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+  'Access-Control-Allow-Methods': 'POST, OPTIONS'
+};
+const reply = (o: unknown) => Response.json(o, { headers: CORS });
+
 Deno.serve(async req => {
+  if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS });
   if (req.method !== 'POST') return new Response('Méthode non autorisée', { status: 405 });
+
+  // Message d'essai demandé depuis Réglages (compte HSE connecté, jeton de session vérifié ici)
+  const reqBody = await req.clone().json().catch(() => ({}));
+  if (reqBody.kind === 'wa-test') {
+    const token = (req.headers.get('authorization') || '').replace(/^Bearer\s+/i, '');
+    const { data: u } = token ? await sb.auth.getUser(token) : { data: null };
+    const { data: me } = u?.user ? await sb.from('profiles').select('nom,active,role').eq('id', u.user.id).maybeSingle() : { data: null };
+    if (!me || !me.active || me.role !== 'hse') return reply({ ok: false, reason: 'Réservé au service HSE.' });
+    if (!KAPSO_KEY || !KAPSO_PHONE) return reply({ ok: false, reason: 'Kapso n’est pas encore relié : secrets KAPSO_API_KEY et KAPSO_PHONE_NUMBER_ID absents dans Supabase.' });
+    const { numbers } = await waRecipients();
+    if (!numbers.length) return reply({ ok: false, reason: 'Aucun numéro WhatsApp enregistré dans les réglages.' });
+    const r = await waBroadcast(numbers, '✅ Message d’essai', `Envoyé par ${me.nom || 'le service HSE'}. Les alertes WhatsApp fonctionnent`);
+    return reply({ ok: r.wa > 0, ...r, targets: numbers.length });
+  }
+
   const { data: cfg, error } = await sb.rpc('push_config_get');
   if (error || !cfg) return new Response('Configuration absente', { status: 500 });
   if (!cfg.hook_secret || req.headers.get('x-vigie-hook') !== cfg.hook_secret) return new Response('Accès refusé', { status: 401 });
@@ -74,5 +155,11 @@ Deno.serve(async req => {
       if (e?.statusCode === 404 || e?.statusCode === 410) { await sb.from('push_subscriptions').delete().eq('endpoint', x.endpoint); removed++; }
     }
   }));
-  return Response.json({ ok: true, collection: col, targets: targets.length, sent, removed });
+
+  // Même alerte sur WhatsApp (Kapso) : SOS toujours ; déclarations si l'option est cochée
+  const rec = await waRecipients();
+  const wa = col === 'sos' || rec.incidents
+    ? await waBroadcast(rec.numbers, title, body.replace(/ ?(Touchez pour ouvrir|Ouvrez TamisVigie)\.$/, ''))
+    : { wa: 0, waErrors: [] as string[], waReady: true };
+  return Response.json({ ok: true, collection: col, targets: targets.length, sent, removed, ...wa });
 });
