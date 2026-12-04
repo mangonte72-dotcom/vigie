@@ -38,11 +38,20 @@ function waNumber(raw: string): string {
 // Meta refuse les retours à la ligne, tabulations et longues suites d'espaces dans les variables.
 const waParam = (t: string) => String(t || '').replace(/[\n\r\t]+/g, ' · ').replace(/ {2,}/g, ' ').trim().replace(/[.\s]+$/, '').slice(0, 900) || '-';
 
-async function waSend(to: string, alerte: string, detail: string) {
+async function waPost(payload: unknown) {
   const r = await fetch(`${KAPSO_URL}/${KAPSO_PHONE}/messages`, {
     method: 'POST',
     headers: { 'X-API-Key': KAPSO_KEY, 'Content-Type': 'application/json' },
-    body: JSON.stringify({
+    body: JSON.stringify(payload)
+  });
+  if (!r.ok) throw new Error(`Kapso ${r.status} : ${(await r.text()).slice(0, 300)}`);
+}
+
+// Modèle approuvé d'abord (obligatoire hors fenêtre de 24 h) ; sinon message texte
+// (numéro Sandbox de Kapso, ou destinataire qui a écrit au numéro dans les dernières 24 h).
+async function waSend(to: string, alerte: string, detail: string) {
+  try {
+    await waPost({
       messaging_product: 'whatsapp', to, type: 'template',
       template: {
         name: KAPSO_TEMPLATE, language: { code: KAPSO_LANG },
@@ -51,9 +60,14 @@ async function waSend(to: string, alerte: string, detail: string) {
           { type: 'text', parameter_name: 'detail', text: waParam(detail) }
         ] }]
       }
-    })
-  });
-  if (!r.ok) throw new Error(`Kapso ${r.status} : ${(await r.text()).slice(0, 300)}`);
+    });
+  } catch (tplErr) {
+    try {
+      await waPost({ messaging_product: 'whatsapp', to, type: 'text', text: { body: `*TamisVigie – ${waParam(alerte)}*\n${waParam(detail)}.\nOuvrez TamisVigie pour agir : https://mangonte72-dotcom.github.io/vigie/` } });
+    } catch (txtErr) {
+      throw new Error(`${(tplErr as Error).message} | texte : ${(txtErr as Error).message}`);
+    }
+  }
 }
 
 async function waRecipients(): Promise<{ numbers: string[]; incidents: boolean }> {
